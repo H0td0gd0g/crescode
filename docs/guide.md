@@ -43,10 +43,10 @@ docker compose exec app python -m app.auth reset
 
 ## Plugins
 
-Add only the features you need. Download a ZIP file from [Crescode plugins](https://github.com/H0td0gd0g/crescode-plugins).
+Add only the features you need. Download a ZIP file from [Crescode plugins](https://github.com/CrescodePlugins).
 Then click "…" at the top right, choose "Plugins" and "Add from file", and pick the ZIP as it is.
 
-To write your own, see [Make a plugin](https://github.com/H0td0gd0g/crescode-plugins/blob/main/docs/making-plugins.md).
+To write your own, see [Make a plugin](https://github.com/CrescodePlugins/plugin-template/blob/main/docs/making-plugins.md).
 
 Plugins run in isolation. They cannot use the network and can read only the design they are given.
 If a plugin can change designs, Crescode says so when you add it.
@@ -55,8 +55,8 @@ If a plugin can change designs, Crescode says so when you add it.
 
 These show your design beside the code and jump to a function when you choose it.
 
-- [Crescode for VS Code](https://github.com/H0td0gd0g/crescode-vscode)
-- [Crescode for JetBrains](https://github.com/H0td0gd0g/crescode-jetbrains) (CLion, PyCharm, IntelliJ IDEA and others)
+- [Crescode for VS Code](https://github.com/CrescodePlugins/crescode-vscode)
+- [Crescode for JetBrains](https://github.com/CrescodePlugins/crescode-jetbrains) (CLion, PyCharm, IntelliJ IDEA and others)
 
 Install them in the editor, not from "Plugins" in Crescode.
 

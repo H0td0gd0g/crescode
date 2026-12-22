@@ -43,10 +43,10 @@ docker compose exec app python -m app.auth reset
 
 ## プラグイン
 
-必要な機能だけを後から足せます。[Crescodeのプラグイン](https://github.com/H0td0gd0g/crescode-plugins/blob/main/README.ja.md)からZIPをダウンロードします。
+必要な機能だけを後から足せます。[Crescodeのプラグイン](https://github.com/CrescodePlugins/.github/blob/main/profile/README.ja.md)からZIPをダウンロードします。
 右上の「…」→「プラグイン」→「ファイルから追加」で、ZIPを展開せずに選びます。
 
-自分で作るときは[プラグインの作り方](https://github.com/H0td0gd0g/crescode-plugins/blob/main/docs/making-plugins.ja.md)を見てください。
+自分で作るときは[プラグインの作り方](https://github.com/CrescodePlugins/plugin-template/blob/main/docs/making-plugins.ja.md)を見てください。
 
 プラグインは隔離して動かすため、通信はできず、渡された設計図しか読めません。
 設計図を変更するプラグインは、追加するときにそう表示されます。
@@ -55,8 +55,8 @@ docker compose exec app python -m app.auth reset
 
 コードの横に設計図を表示し、選んだ関数の場所へ移動できます。
 
-- [VS Code用](https://github.com/H0td0gd0g/crescode-vscode/blob/main/README.ja.md)
-- [JetBrains用](https://github.com/H0td0gd0g/crescode-jetbrains/blob/main/README.ja.md)（CLion、PyCharm、IntelliJ IDEAなど）
+- [VS Code用](https://github.com/CrescodePlugins/crescode-vscode/blob/main/README.ja.md)
+- [JetBrains用](https://github.com/CrescodePlugins/crescode-jetbrains/blob/main/README.ja.md)（CLion、PyCharm、IntelliJ IDEAなど）
 
 Crescodeの「プラグイン」からではなく、エディタのほうに入れます。
 
