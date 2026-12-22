@@ -31,6 +31,7 @@ export function FileNode({ id, data, selected }: NodeProps<FileNodeType>) {
         <IconButton
           icon={Plus}
           label={t('canvas.addFunction')}
+          onCanvas
           className="nodrag"
           onClick={() => addFunction(id)}
           onDoubleClick={(event) => event.stopPropagation()}

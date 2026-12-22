@@ -63,7 +63,8 @@
     "portIn": "Drag to the function that calls this",
     "nodeHelp": "Press Enter to select, Delete to remove.",
     "edgeHelp": "Press Enter to select, Delete to remove.",
-    "connectHint": "To connect functions, drag from the circle on the right of one to the function it calls"
+    "connectHint": "To connect functions, drag from the circle on the right of one to the function it calls",
+    "libraries": "Libraries used by {{name}}"
   },
   "status": {
     "label": "Status",
@@ -88,14 +89,14 @@
     "paramType": "Type",
     "paramDescription": "Description",
     "returns": "Returns",
-    "apis": "APIs used",
-    "apiName": "API name",
+    "apis": "Libraries",
+    "apiName": "Name, such as requests.get",
     "checklist": "Checklist",
     "task": "Task",
     "notes": "Notes",
     "add": "Add",
     "removeParam": "Remove parameter",
-    "removeApi": "Remove API",
+    "removeApi": "Remove library",
     "removeTask": "Remove task",
     "calls": "Calls",
     "calledBy": "Called by",

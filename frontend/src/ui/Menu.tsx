@@ -11,11 +11,13 @@ interface MenuProps {
   onClose: () => void;
   /** Clicks on the opener toggle the menu themselves. */
   opener?: HTMLElement | null;
+  /** "dialog" is for something to read instead of choices. */
+  role?: 'menu' | 'dialog';
   className?: string;
   children: ReactNode;
 }
 
-export function Menu({ label, at, onClose, opener, className = '', children }: MenuProps) {
+export function Menu({ label, at, onClose, opener, role = 'menu', className = '', children }: MenuProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState(at);
 
@@ -25,7 +27,8 @@ export function Menu({ label, at, onClose, opener, className = '', children }: M
       x: Math.max(4, Math.min(at.x, window.innerWidth - offsetWidth - 4)),
       y: Math.max(4, Math.min(at.y, window.innerHeight - offsetHeight - 4)),
     });
-    ref.current!.querySelector<HTMLElement>('[role^=menuitem]')?.focus({ preventScroll: true });
+    const first = ref.current!.querySelector<HTMLElement>('[role^=menuitem]') ?? ref.current!;
+    first.focus({ preventScroll: true });
   }, [at.x, at.y]);
 
   useEffect(() => {
@@ -57,11 +60,12 @@ export function Menu({ label, at, onClose, opener, className = '', children }: M
   return (
     <div
       ref={ref}
-      role="menu"
+      role={role}
+      tabIndex={-1}
       aria-label={label}
       onKeyDown={onKeyDown}
       style={{ left: position.x, top: position.y }}
-      className={`fixed z-30 min-w-44 rounded-md border border-field-border bg-panel py-1 ${className}`}
+      className={`fixed z-30 min-w-44 rounded-md border border-field-border bg-panel py-1 focus-visible:outline-none ${className}`}
     >
       {children}
     </div>

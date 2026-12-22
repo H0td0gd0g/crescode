@@ -63,7 +63,8 @@
     "portIn": "ドラッグして呼び出し元につなぐ",
     "nodeHelp": "Enterで選択、Deleteで削除します。",
     "edgeHelp": "Enterで選択、Deleteで削除します。",
-    "connectHint": "関数の右端の○を、呼び出す関数までドラッグすると矢印でつながります"
+    "connectHint": "関数の右端の○を、呼び出す関数までドラッグすると矢印でつながります",
+    "libraries": "「{{name}}」が使うライブラリ"
   },
   "status": {
     "label": "状態",
@@ -88,14 +89,14 @@
     "paramType": "型",
     "paramDescription": "説明",
     "returns": "戻り値",
-    "apis": "使用API",
-    "apiName": "API名",
+    "apis": "ライブラリ",
+    "apiName": "名前（例: requests.get）",
     "checklist": "チェックリスト",
     "task": "作業内容",
     "notes": "メモ",
     "add": "追加",
     "removeParam": "引数を削除",
-    "removeApi": "APIを削除",
+    "removeApi": "ライブラリを削除",
     "removeTask": "作業を削除",
     "calls": "この関数が呼び出す関数",
     "calledBy": "この関数を呼び出している関数",

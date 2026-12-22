@@ -1,13 +1,18 @@
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
+import { Package } from 'lucide-react';
 import { createContext, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FunctionItem } from '../lib/types';
 import { useIsMarked } from '../plugins/MarkSwitches';
+import { IconButton } from '../ui/Button';
 import { StatusIcon } from '../ui/StatusIcon';
 import { ItemName } from './ItemName';
 
-/** Opens the status menu below the clicked icon. */
-export const StatusMenuContext = createContext<(id: string, anchor: DOMRect) => void>(() => {});
+/** Opens the status menu or the list of libraries below the clicked icon. */
+export const BoxMenuContext = createContext<(kind: 'status' | 'libraries', id: string, anchor: DOMRect) => void>(() => {});
+
+/** Rows that were added but left blank do not count. */
+export const libraries = (fn: FunctionItem) => fn.apis.filter((api) => api.name.trim());
 
 /** Functions at the other end of the highlighted arrows. */
 export const LinkedContext = createContext<ReadonlySet<string>>(new Set());
@@ -16,7 +21,7 @@ export type FunctionNodeType = Node<{ fn: FunctionItem }, 'function'>;
 
 export function FunctionNode({ id, data, selected }: NodeProps<FunctionNodeType>) {
   const { t } = useTranslation();
-  const openStatusMenu = useContext(StatusMenuContext);
+  const openMenu = useContext(BoxMenuContext);
   const marked = useIsMarked(id);
   const linked = useContext(LinkedContext).has(id);
   const status = t(`status.${data.fn.status}`);
@@ -36,12 +41,27 @@ export function FunctionNode({ id, data, selected }: NodeProps<FunctionNodeType>
         onDoubleClick={(event) => event.stopPropagation()}
         onClick={(event) => {
           event.stopPropagation();
-          openStatusMenu(id, event.currentTarget.getBoundingClientRect());
+          openMenu('status', id, event.currentTarget.getBoundingClientRect());
         }}
       >
         <StatusIcon status={data.fn.status} />
       </button>
       <ItemName id={id} name={data.fn.name} label={t('canvas.functionName')} />
+      {libraries(data.fn).length > 0 && (
+        <IconButton
+          icon={Package}
+          label={t('canvas.libraries', { name: data.fn.name })}
+          tip={t('panel.apis')}
+          onCanvas
+          aria-haspopup="dialog"
+          className="nodrag text-sub"
+          onDoubleClick={(event) => event.stopPropagation()}
+          onClick={(event) => {
+            event.stopPropagation();
+            openMenu('libraries', id, event.currentTarget.getBoundingClientRect());
+          }}
+        />
+      )}
       <Handle type="source" position={Position.Right} className="port" aria-label={t('canvas.portOut')} title={t('canvas.portOut')} />
     </div>
   );

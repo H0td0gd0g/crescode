@@ -39,6 +39,16 @@ for (const theme of ['dark', 'light'] as const) {
       await shot('3-file-panel');
       await fn(page, 'sign_token').getByRole('button').click();
       await shot('4-status-menu');
+      await page.keyboard.press('Escape');
+      // Our own tooltips would end up behind the next box.
+      await expect(page.locator('.react-flow__node [data-tip]')).toHaveCount(0);
+      await expect(fn(page, 'verify_token').getByRole('button').last()).toHaveAttribute('title', ja ? 'ライブラリ' : 'Libraries');
+      await fn(page, 'verify_token').getByRole('button').last().click();
+      await expect(page.getByRole('dialog')).toContainText('jwt.decode');
+      await shot('5-libraries');
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expect(fn(page, 'sign_token').getByRole('button')).toHaveCount(1); // no icon without libraries
       expect(errors).toEqual([]);
     });
   }

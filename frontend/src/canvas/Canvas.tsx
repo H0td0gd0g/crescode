@@ -22,11 +22,11 @@ import { Menu, MenuItem, StatusChoices } from '../ui/Menu';
 import { addFile, addFunction, connect, remove } from './actions';
 import { ArrowMarkers, CallEdge, type CallEdgeType } from './CallEdge';
 import { FileNode, type FileNodeType } from './FileNode';
-import { FunctionNode, LinkedContext, StatusMenuContext, type FunctionNodeType } from './FunctionNode';
+import { BoxMenuContext, FunctionNode, libraries, LinkedContext, type FunctionNodeType } from './FunctionNode';
 import { Toolbar } from './Toolbar';
 
 type CanvasNode = FileNodeType | FunctionNodeType;
-type ContextMenu = { x: number; y: number; kind: 'pane' | 'file' | 'function' | 'call' | 'status'; id: string };
+type ContextMenu = { x: number; y: number; kind: 'pane' | 'file' | 'function' | 'call' | 'status' | 'libraries'; id: string };
 
 const nodeTypes = { file: FileNode, function: FunctionNode };
 const edgeTypes = { call: CallEdge };
@@ -228,8 +228,8 @@ function CanvasView() {
     return () => window.clearTimeout(timer);
   }, [soleId, dragging, flow]);
 
-  const openStatusMenu = useCallback(
-    (id: string, anchor: DOMRect) => setMenu({ x: anchor.left, y: anchor.bottom + 4, kind: 'status', id }),
+  const openBoxMenu = useCallback(
+    (kind: 'status' | 'libraries', id: string, anchor: DOMRect) => setMenu({ x: anchor.left, y: anchor.bottom + 4, kind, id }),
     [],
   );
   const menuFunction = menu && design.functions.find((f) => f.id === menu.id);
@@ -290,7 +290,7 @@ function CanvasView() {
         }}
       >
         <ArrowMarkers />
-        <StatusMenuContext value={openStatusMenu}>
+        <BoxMenuContext value={openBoxMenu}>
         <LinkedContext value={linked}>
         <ReactFlow<CanvasNode, CallEdgeType>
           aria-label={t('canvas.label')}
@@ -344,7 +344,7 @@ function CanvasView() {
           />
         </ReactFlow>
         </LinkedContext>
-        </StatusMenuContext>
+        </BoxMenuContext>
         {design.functions.length > 1 && design.calls.length === 0 && (
           <p className="pointer-events-none absolute inset-x-0 bottom-4 mx-auto w-fit rounded-sm border border-border bg-panel px-3 py-1.5">
             {t('canvas.connectHint')}
@@ -360,7 +360,15 @@ function CanvasView() {
         )}
       </div>
 
-      {menu && (
+      {menu?.kind === 'libraries' && menuFunction && (
+        <Menu role="dialog" label={t('canvas.libraries', { name: menuFunction.name })} at={menu} onClose={closeMenu} className="max-w-80">
+          <p className="px-3 text-xs text-sub">{t('panel.apis')}</p>
+          <ul className="max-h-60 overflow-y-auto px-3 py-1 font-mono [overflow-wrap:anywhere]">
+            {libraries(menuFunction).map((api) => <li key={api.id} className="py-0.5">{api.name}</li>)}
+          </ul>
+        </Menu>
+      )}
+      {menu && menu.kind !== 'libraries' && (
         <Menu label={t(menu.kind === 'status' ? 'status.label' : 'canvas.toolbar')} at={menu} onClose={closeMenu}>
           {(menu.kind === 'status' || menu.kind === 'function') &&
             menuFunction && (

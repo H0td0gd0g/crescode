@@ -29,14 +29,17 @@ type IconButtonProps = Omit<ComponentProps<'button'>, 'aria-label'> & {
   /** Shorter tooltip, when the label has to name its target. */
   tip?: string;
   tipEnd?: boolean;
+  /** Inside the canvas, where the next box would cover our own tooltip. */
+  onCanvas?: boolean;
 };
 
-export function IconButton({ icon, label, tip = label, tipEnd, className = '', ...rest }: IconButtonProps) {
+export function IconButton({ icon, label, tip = label, tipEnd, onCanvas, className = '', ...rest }: IconButtonProps) {
   return (
     <button
       type="button"
       aria-label={label}
-      data-tip={tip}
+      data-tip={onCanvas ? undefined : tip}
+      title={onCanvas ? tip : undefined}
       data-tip-end={tipEnd || undefined}
       className={`${base} w-7 !px-0 enabled:hover:bg-hover disabled:text-sub ${className}`}
       {...rest}
