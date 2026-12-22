@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TextInput } from '../panel/fields';
 import { Icon, IconButton } from './Button';
+import { useOutsideClick } from './useOutsideClick';
 
 export interface ListItem {
   id: string;
@@ -60,10 +61,11 @@ interface ListDialogProps {
   children?: ReactNode;
 }
 
-/** A dialog with a list whose lines open. */
+/** A dialog with a list whose lines open. Its top stays in place, so opening a line moves nothing above it. */
 export function ListDialog({ title, actions, message, items, onClose, onBlur, children }: ListDialogProps) {
   const { t } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
+  const outside = useOutsideClick(onClose);
   useEffect(() => {
     if (!dialog.current!.open) dialog.current!.showModal();
   }, []);
@@ -71,13 +73,14 @@ export function ListDialog({ title, actions, message, items, onClose, onBlur, ch
     <dialog
       ref={dialog}
       aria-labelledby="list-title"
+      {...outside}
       onBlur={onBlur}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
       onKeyDown={(event) => event.stopPropagation()}
-      className="m-auto w-[560px] rounded-md border border-field-border bg-panel p-0 text-text backdrop:bg-scrim"
+      className="mx-auto mt-[12vh] mb-auto w-[560px] rounded-md border border-field-border bg-panel p-0 text-text backdrop:bg-scrim"
     >
       <div className="flex min-h-12 flex-wrap items-center gap-2 border-b border-border py-2 pr-3 pl-5">
         <h2 id="list-title" className="mr-auto text-[15px] font-semibold [overflow-wrap:anywhere]">
@@ -88,7 +91,7 @@ export function ListDialog({ title, actions, message, items, onClose, onBlur, ch
       </div>
       {message && <p className="px-5 py-3 whitespace-pre-line text-sub">{message}</p>}
       {items.length > 0 && (
-        <ul className="max-h-[60vh] overflow-y-auto">
+        <ul className="max-h-[60vh] overflow-y-auto [scrollbar-gutter:stable]">
           {items.map((item) => (
             <Item key={item.id} item={item} />
           ))}

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api, errorCode, type ErrorCode } from '../lib/api';
 import { Button, IconButton } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
+import { useOutsideClick } from '../ui/useOutsideClick';
 import { installPlugin, loadPlugins, removePlugin, setPluginEnabled, usePlugins } from './store';
 import { pluginText, type Plugin, type PluginFile } from './types';
 
@@ -45,6 +46,7 @@ export function PluginsDialog({ onClose }: { onClose: () => void }) {
   const { t, i18n } = useTranslation();
   const plugins = usePlugins((s) => s.plugins);
   const dialog = useRef<HTMLDialogElement>(null);
+  const outside = useOutsideClick(onClose);
   const picker = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<Step | null>(null);
   const [error, setError] = useState<ErrorCode | null>(null);
@@ -72,6 +74,7 @@ export function PluginsDialog({ onClose }: { onClose: () => void }) {
     <>
       <dialog
         ref={dialog}
+        {...outside}
         aria-labelledby="plugins-title"
         onCancel={(event) => {
           event.preventDefault();
