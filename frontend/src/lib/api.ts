@@ -1,3 +1,4 @@
+import type { Plugin, PluginFile } from '../plugins/types';
 import type { Design, Project, ProjectSummary } from './types';
 
 const CODES = [
@@ -10,6 +11,12 @@ const CODES = [
   'NETWORK_ERROR',
   'IMPORT_INVALID',
   'IMPORT_VERSION',
+  'PLUGIN_INVALID',
+  'PLUGIN_API_VERSION',
+  'PLUGIN_NOT_FOUND',
+  'PLUGIN_FAILED',
+  'PLUGIN_TIMEOUT',
+  'DESIGN_CHANGED',
 ] as const;
 export type ErrorCode = (typeof CODES)[number];
 
@@ -24,13 +31,15 @@ export function errorCode(error: unknown): ErrorCode {
 }
 
 async function request<T>(path: string, method = 'GET', body?: unknown, keepalive = false) {
+  const isFile = body instanceof Blob;
+  const type = isFile ? 'application/zip' : 'application/json';
   let response: Response;
   try {
-    response = await fetch(`/api/projects${path}`, {
+    response = await fetch(`/api${path}`, {
       method,
       keepalive,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: body === undefined ? undefined : { 'Content-Type': type },
+      body: body === undefined || isFile ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError('NETWORK_ERROR');
@@ -46,13 +55,22 @@ async function request<T>(path: string, method = 'GET', body?: unknown, keepaliv
 }
 
 export const api = {
-  list: () => request<ProjectSummary[]>(''),
-  get: (id: string) => request<{ project: Project; design: Design }>(`/${id}`),
-  create: (name: string) => request<Project>('', 'POST', { name }),
-  rename: (id: string, name: string) => request<Project>(`/${id}`, 'PATCH', { name }),
-  remove: (id: string) => request<void>(`/${id}`, 'DELETE'),
+  list: () => request<ProjectSummary[]>('/projects'),
+  get: (id: string) => request<{ project: Project; design: Design }>(`/projects/${id}`),
+  create: (name: string) => request<Project>('/projects', 'POST', { name }),
+  rename: (id: string, name: string) => request<Project>(`/projects/${id}`, 'PATCH', { name }),
+  remove: (id: string) => request<void>(`/projects/${id}`, 'DELETE'),
   import: (name: string, design: unknown) =>
-    request<{ project: Project; design: Design }>('/import', 'POST', { name, design }),
+    request<{ project: Project; design: Design }>('/projects/import', 'POST', { name, design }),
   save: (id: string, revision: number, design: Design, keepalive: boolean) =>
-    request<Project>(`/${id}/design`, 'PUT', { revision, design }, keepalive),
+    request<Project>(`/projects/${id}/design`, 'PUT', { revision, design }, keepalive),
+  /** Returns the design if it is valid. Stores nothing. */
+  checkDesign: (design: unknown) => request<Design>('/projects/check-design', 'POST', design),
+  plugins: {
+    list: () => request<Plugin[]>('/plugins'),
+    inspect: (file: Blob) => request<PluginFile>('/plugins/inspect', 'POST', file),
+    install: (file: Blob) => request<Plugin>('/plugins', 'POST', file),
+    setEnabled: (id: string, enabled: boolean) => request<Plugin>(`/plugins/${id}`, 'PATCH', { enabled }),
+    remove: (id: string) => request<void>(`/plugins/${id}`, 'DELETE'),
+  },
 };

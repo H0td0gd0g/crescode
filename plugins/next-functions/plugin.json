@@ -1,0 +1,7 @@
+{
+  "id": "next-functions",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "marks": [{ "id": "next", "label": "mark" }],
+  "panel": true
+}

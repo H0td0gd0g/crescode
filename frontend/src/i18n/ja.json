@@ -30,7 +30,8 @@
     "create": "作成",
     "save": "保存",
     "delete": "削除",
-    "rename": "名前を変更"
+    "rename": "名前を変更",
+    "close": "閉じる"
   },
   "save": {
     "saving": "保存中",
@@ -102,7 +103,7 @@
     "list": "一覧"
   },
   "transfer": {
-    "menu": "書き出しと読み込み",
+    "menu": "書き出し、読み込み、プラグイン",
     "exportJson": "JSONを書き出す",
     "exportMarkdown": "Markdownを書き出す",
     "importJson": "JSONを読み込む",
@@ -136,6 +137,28 @@
     "delete": "「{{name}}」を削除",
     "current": "開いているプロジェクト"
   },
+  "plugins": {
+    "title": "プラグイン",
+    "add": "ファイルから追加",
+    "none": "プラグインがありません",
+    "enabled": "「{{name}}」を使う",
+    "version": "版 {{version}}",
+    "remove": "「{{name}}」を削除",
+    "removeTitle": "「{{name}}」を削除しますか？",
+    "removeBody": "設計図は変わりません。もう一度使うには、ファイルから追加します。",
+    "installTitle": "「{{name}}」を追加しますか？",
+    "updateTitle": "「{{name}}」を更新しますか？",
+    "install": "追加",
+    "update": "更新",
+    "replaces": "版 {{from}} を {{to}} に置き換えます。",
+    "can": "このプラグインにできること",
+    "read": "開いている設計図を読み取る",
+    "edit": "設計図を変更する（元に戻せます）",
+    "cannot": "インターネットへの通信はできません。",
+    "addFailed": "追加できませんでした",
+    "runFailed": "「{{name}}」を実行できませんでした",
+    "markFailed": "「{{name}}」でエラーが発生しました"
+  },
   "error": {
     "PROJECT_NOT_FOUND": "このプロジェクトは削除されています",
     "REVISION_CONFLICT": "別のタブで変更されています",
@@ -145,6 +168,12 @@
     "INTERNAL_ERROR": "サーバーでエラーが発生しました",
     "NETWORK_ERROR": "サーバーに接続できません",
     "IMPORT_INVALID": "このアプリで書き出したJSONではないか、内容が壊れています",
-    "IMPORT_VERSION": "新しい版のアプリで書き出したJSONのため、読み込めません"
+    "IMPORT_VERSION": "新しい版のアプリで書き出したJSONのため、読み込めません",
+    "PLUGIN_INVALID": "プラグインのファイルではないか、内容が壊れています",
+    "PLUGIN_API_VERSION": "新しい版のアプリ用のプラグインのため、追加できません",
+    "PLUGIN_NOT_FOUND": "このプラグインは削除されています",
+    "PLUGIN_FAILED": "プラグインでエラーが発生しました",
+    "PLUGIN_TIMEOUT": "時間がかかりすぎたため、中止しました",
+    "DESIGN_CHANGED": "実行中に設計図が変更されたため、中止しました"
   }
 }

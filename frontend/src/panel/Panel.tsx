@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { updateFunction } from '../lib/operations';
 import { countByStatus, percentText, progress } from '../lib/progress';
 import { STATUSES, type FileItem, type FunctionItem } from '../lib/types';
+import { PluginRows } from '../plugins/PluginRows';
 import { soleSelection, useStore } from '../store/design';
 import { IconButton } from '../ui/Button';
 import { statusColor, StatusIcon } from '../ui/StatusIcon';
@@ -99,6 +100,7 @@ function FunctionDetails({ fn }: { fn: FunctionItem }) {
         )}
       </Rows>
       <TextArea label={t('panel.notes')} value={fn.notes} onChange={(notes) => update({ notes }, 'notes')} />
+      <PluginRows functionId={fn.id} />
     </>
   );
 }

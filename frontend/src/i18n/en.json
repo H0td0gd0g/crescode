@@ -30,7 +30,8 @@
     "create": "Create",
     "save": "Save",
     "delete": "Delete",
-    "rename": "Rename"
+    "rename": "Rename",
+    "close": "Close"
   },
   "save": {
     "saving": "Saving",
@@ -102,7 +103,7 @@
     "list": "List"
   },
   "transfer": {
-    "menu": "Export and import",
+    "menu": "Export, import and plugins",
     "exportJson": "Export JSON",
     "exportMarkdown": "Export Markdown",
     "importJson": "Import JSON",
@@ -136,6 +137,28 @@
     "delete": "Delete “{{name}}”",
     "current": "Currently open"
   },
+  "plugins": {
+    "title": "Plugins",
+    "add": "Add from file",
+    "none": "No plugins",
+    "enabled": "Use {{name}}",
+    "version": "Version {{version}}",
+    "remove": "Remove {{name}}",
+    "removeTitle": "Remove {{name}}?",
+    "removeBody": "Your designs stay as they are. To use it again, add it from its file.",
+    "installTitle": "Add {{name}}?",
+    "updateTitle": "Update {{name}}?",
+    "install": "Add",
+    "update": "Update",
+    "replaces": "Replaces version {{from}} with {{to}}.",
+    "can": "This plugin can",
+    "read": "Read the open design",
+    "edit": "Change the design (you can undo it)",
+    "cannot": "It cannot use the internet.",
+    "addFailed": "Could not add the plugin",
+    "runFailed": "Could not run {{name}}",
+    "markFailed": "{{name}} had an error"
+  },
   "error": {
     "PROJECT_NOT_FOUND": "This project was deleted",
     "REVISION_CONFLICT": "Changed in another tab",
@@ -145,6 +168,12 @@
     "INTERNAL_ERROR": "Server error",
     "NETWORK_ERROR": "Can't reach the server",
     "IMPORT_INVALID": "This file is damaged or wasn't exported from this app",
-    "IMPORT_VERSION": "This file was exported from a newer version of the app"
+    "IMPORT_VERSION": "This file was exported from a newer version of the app",
+    "PLUGIN_INVALID": "This is not a plugin file, or it is damaged",
+    "PLUGIN_API_VERSION": "This plugin needs a newer version of the app",
+    "PLUGIN_NOT_FOUND": "This plugin has been removed",
+    "PLUGIN_FAILED": "The plugin had an error",
+    "PLUGIN_TIMEOUT": "Stopped because it took too long",
+    "DESIGN_CHANGED": "Stopped because the design changed while it was running"
   }
 }

@@ -1,0 +1,6 @@
+{
+  "id": "skeleton-python",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "exports": [{ "id": "python", "label": "export" }]
+}

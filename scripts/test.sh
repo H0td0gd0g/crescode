@@ -6,7 +6,8 @@ cd "$(dirname "$0")/.."
 export CRESCODE_PORT="${CRESCODE_TEST_PORT:-8091}"
 export CRESCODE_URL="http://127.0.0.1:$CRESCODE_PORT"
 compose() { docker compose -p crescode-test "$@"; }
-node_box() { docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD/$1:/w" -w /w node:24-slim "${@:2}"; }
+node_box() { docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/w" -w "/w/$1" node:24-slim "${@:2}"; }
+scripts/pack-plugins.py >/dev/null
 logs=$(mktemp -d)
 cleanup() { compose down -v >/dev/null 2>&1 || true; rm -rf "$logs"; }
 trap cleanup EXIT

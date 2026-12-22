@@ -10,10 +10,12 @@ interface DialogProps {
   onConfirm: () => Promise<void>;
   onClose: () => void;
   canConfirm?: boolean;
+  /** Only informs, so there is nothing to cancel. */
+  notice?: boolean;
   children: ReactNode;
 }
 
-export function Dialog({ title, confirm, onConfirm, onClose, canConfirm = true, children }: DialogProps) {
+export function Dialog({ title, confirm, onConfirm, onClose, canConfirm = true, notice, children }: DialogProps) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
@@ -61,9 +63,11 @@ export function Dialog({ title, confirm, onConfirm, onClose, canConfirm = true, 
           )}
         </div>
         <div className="flex justify-end gap-2 border-t border-border px-5 py-3">
-          <Button onClick={onClose} disabled={busy}>
-            {t('action.cancel')}
-          </Button>
+          {!notice && (
+            <Button onClick={onClose} disabled={busy}>
+              {t('action.cancel')}
+            </Button>
+          )}
           <Button type="submit" variant="primary" disabled={busy || !canConfirm} className="min-w-20">
             {confirm}
           </Button>

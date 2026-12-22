@@ -1,0 +1,7 @@
+{
+  "name": "ひな形の書き出し（Python）",
+  "description": "設計図から、空の関数が入ったPythonファイルを作ります。",
+  "export": "Pythonのひな形を書き出す",
+  "skipped": "Pythonのファイルではないため、書き出しませんでした:",
+  "nothing": "書き出せるPythonのファイルがありません。"
+}

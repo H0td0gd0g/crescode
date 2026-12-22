@@ -12,23 +12,23 @@ class ApiError(Exception):
         self.code = code
 
 
-def _body(status: int, code: str) -> JSONResponse:
+def body(status: int, code: str) -> JSONResponse:
     return JSONResponse({"error": {"code": code}}, status_code=status)
 
 
 def install(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def api_error(_: Request, exc: ApiError):
-        return _body(exc.status, exc.code)
+        return body(exc.status, exc.code)
 
     @app.exception_handler(RequestValidationError)
     async def invalid(_: Request, __: RequestValidationError):
-        return _body(422, "VALIDATION_FAILED")
+        return body(422, "VALIDATION_FAILED")
 
     @app.exception_handler(HTTPException)
     async def http_error(_: Request, exc: HTTPException):
-        return _body(exc.status_code, "NOT_FOUND" if exc.status_code == 404 else "REQUEST_FAILED")
+        return body(exc.status_code, "NOT_FOUND" if exc.status_code == 404 else "REQUEST_FAILED")
 
     @app.exception_handler(Exception)
     async def crashed(_: Request, __: Exception):
-        return _body(500, "INTERNAL_ERROR")
+        return body(500, "INTERNAL_ERROR")

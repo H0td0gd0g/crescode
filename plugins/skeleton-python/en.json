@@ -1,0 +1,7 @@
+{
+  "name": "Python skeleton",
+  "description": "Creates Python files with empty functions from the design.",
+  "export": "Export Python skeleton",
+  "skipped": "Not exported, because these are not Python files:",
+  "nothing": "There are no Python files to export."
+}

@@ -38,6 +38,13 @@ CREATE TABLE IF NOT EXISTS calls (
   target_id TEXT NOT NULL REFERENCES functions(id) ON DELETE CASCADE,
   UNIQUE (source_id, target_id)
 );
+CREATE TABLE IF NOT EXISTS plugins (
+  id TEXT PRIMARY KEY,
+  manifest TEXT NOT NULL,
+  locales TEXT NOT NULL,
+  code TEXT NOT NULL,
+  enabled INTEGER NOT NULL DEFAULT 1
+);
 CREATE INDEX IF NOT EXISTS files_project ON files(project_id);
 CREATE INDEX IF NOT EXISTS functions_file ON functions(file_id);
 CREATE INDEX IF NOT EXISTS calls_project ON calls(project_id);

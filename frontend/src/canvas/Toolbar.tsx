@@ -2,6 +2,7 @@ import { useReactFlow, useViewport } from '@xyflow/react';
 import { FilePlus2, Maximize, Minus, Plus, Redo2, SquareFunction, Trash2, Undo2, Workflow } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { arrange } from '../lib/layout';
+import { MarkSwitches } from '../plugins/MarkSwitches';
 import { useStore } from '../store/design';
 import { Button, IconButton } from '../ui/Button';
 import { addFunction, remove, targetFile } from './actions';
@@ -40,6 +41,7 @@ export function Toolbar({ onAddFile, onFit }: { onAddFile: () => void; onFit: ()
         {t('canvas.arrange')}
       </Button>
       <IconButton icon={Trash2} label={t('canvas.deleteSelected')} disabled={selection.size === 0} onClick={() => remove(selection)} />
+      <MarkSwitches />
       <div className="ml-auto flex items-center gap-1">
         <IconButton icon={Maximize} label={t('canvas.fit')} tipEnd onClick={onFit} />
         <Divider />

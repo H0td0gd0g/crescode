@@ -146,6 +146,12 @@ def import_project(body: ImportProject, db: Db) -> ProjectWithDesign:
     return ProjectWithDesign(project=project, design=design)
 
 
+@router.post("/check-design")
+def check_design(body: Design) -> Design:
+    """Validates a design made by a plugin before the app shows it."""
+    return body
+
+
 @router.get("/{project_id}")
 def get_project(project_id: str, db: Db) -> ProjectWithDesign:
     db.execute("BEGIN")  # one snapshot, so revision and design always match

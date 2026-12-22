@@ -41,7 +41,7 @@ for (const theme of ['dark', 'light'] as const) {
       await shot('2-filtered-with-panel');
       await page.getByRole('searchbox').fill('zzz');
       await shot('3-no-match');
-      await page.getByRole('button', { name: ja ? '書き出しと読み込み' : 'Export and import' }).click();
+      await page.getByRole('button', { name: ja ? '書き出し、読み込み、プラグイン' : 'Export, import and plugins' }).click();
       await shot('4-transfer-menu');
       await page.keyboard.press('Escape');
       await importText(page, '{"hello": 1}');
@@ -98,20 +98,20 @@ test('JSON exported in Japanese imports in English as the same design', async ({
   const p = await openSample(page, '認証: サービス', { lang: 'ja' });
   await fn(page, 'login').click();
   await page.locator('aside textarea').first().fill('利用者を認証する\n2行目');
-  const out = await exportFile(page, '書き出しと読み込み', 'JSONを書き出す');
+  const out = await exportFile(page, '書き出し、読み込み、プラグイン', 'JSONを書き出す');
   expect(out.name).toBe('認証_ サービス.json');
-  const markdown = await exportFile(page, '書き出しと読み込み', 'Markdownを書き出す');
+  const markdown = await exportFile(page, '書き出し、読み込み、プラグイン', 'Markdownを書き出す');
   expect(markdown.name).toBe('認証_ サービス.md');
   expect(markdown.text).toContain('状態: 作業中');
   await page.getByRole('button', { name: 'EN', exact: true }).click();
-  expect((await exportFile(page, 'Export and import', 'Export JSON')).text).toBe(out.text);
-  expect((await exportFile(page, 'Export and import', 'Export Markdown')).text).toContain('Status: In progress');
+  expect((await exportFile(page, 'Export, import and plugins', 'Export JSON')).text).toBe(out.text);
+  expect((await exportFile(page, 'Export, import and plugins', 'Export Markdown')).text).toContain('Status: In progress');
 
   await importText(page, out.text);
   await expect.poll(() => page.evaluate(() => localStorage.getItem('crescode.project'))).not.toBe(p.id);
   await expect(page.locator('header button[aria-haspopup=menu]').first()).toContainText('認証: サービス');
   await expect(page.locator('.react-flow__edge')).toHaveCount(10);
-  const again = await exportFile(page, 'Export and import', 'Export JSON');
+  const again = await exportFile(page, 'Export, import and plugins', 'Export JSON');
   // Ids are new, so compare everything with ids replaced by order of appearance.
   const normal = (text: string) => {
     const seen = new Map<string, number>();

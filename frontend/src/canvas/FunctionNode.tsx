@@ -2,6 +2,7 @@ import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
 import { createContext, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FunctionItem } from '../lib/types';
+import { useIsMarked } from '../plugins/MarkSwitches';
 import { StatusIcon } from '../ui/StatusIcon';
 import { ItemName } from './ItemName';
 
@@ -13,10 +14,12 @@ export type FunctionNodeType = Node<{ fn: FunctionItem }, 'function'>;
 export function FunctionNode({ id, data, selected }: NodeProps<FunctionNodeType>) {
   const { t } = useTranslation();
   const openStatusMenu = useContext(StatusMenuContext);
+  const marked = useIsMarked(id);
   const status = t(`status.${data.fn.status}`);
   return (
     <div
-      className={`function-box flex h-full items-center gap-1 rounded-sm border bg-panel pr-3 pl-2.5 transition-colors ${selected ? 'border-accent' : 'border-border'}`}
+      data-marked={marked || undefined}
+      className={`function-box flex h-full items-center gap-1 rounded-sm border bg-panel pr-3 pl-2.5 transition-colors ${selected ? 'border-accent' : marked ? 'border-text' : 'border-border'}`}
     >
       <Handle type="target" position={Position.Left} className="port" aria-label={t('canvas.portIn')} title={t('canvas.portIn')} />
       <button
