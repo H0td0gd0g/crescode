@@ -202,7 +202,7 @@ for (const [locale, scheme, title] of [
     await expect(html).toHaveAttribute('lang', locale === 'ja-JP' ? 'ja' : 'en');
 
     await page.getByRole('button', { name: locale === 'ja-JP' ? 'EN' : '日本語', exact: true }).click();
-    await page.locator('header button').last().click();
+    await page.getByRole('button', { name: /^(Switch to|ライトテーマ|ダークテーマ)/ }).click();
     const theme = scheme === 'dark' ? 'light' : 'dark';
     const lang = locale === 'ja-JP' ? 'en' : 'ja';
     await expect(html).toHaveAttribute('lang', lang);

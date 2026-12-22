@@ -34,6 +34,10 @@ def check(path: Path) -> None:
             raise sqlite3.DatabaseError
         for table in ("projects", "files", "functions", "calls"):
             conn.execute(f"SELECT count(*) FROM {table}")
+        # Whoever was signed in when the backup was made should not be again.
+        if conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'sessions'").fetchone():
+            conn.execute("DELETE FROM sessions")
+            conn.commit()
     except sqlite3.DatabaseError:
         raise SystemExit("Not a valid backup. Nothing was changed.") from None
     finally:

@@ -10,6 +10,7 @@ from ..db import get_db
 from ..errors import ApiError
 from ..schemas import (
     Design,
+    FunctionStatus,
     ImportProject,
     Project,
     ProjectName,
@@ -156,6 +157,39 @@ def check_design(body: Design) -> Design:
 def get_project(project_id: str, db: Db) -> ProjectWithDesign:
     db.execute("BEGIN")  # one snapshot, so revision and design always match
     return ProjectWithDesign(project=find(db, project_id), design=read_design(db, project_id))
+
+
+@router.get("/{project_id}/info")
+def get_project_info(project_id: str, db: Db) -> Project:
+    """Small enough to ask for often, to notice a new revision."""
+    return find(db, project_id)
+
+
+@router.patch("/{project_id}/functions/{function_id}")
+def set_function_status(project_id: str, function_id: str, body: FunctionStatus, db: Db) -> Project:
+    """Changes one status without sending the design. Used by editor extensions."""
+    db.execute("BEGIN IMMEDIATE")
+    find(db, project_id)
+    row = db.execute(
+        "SELECT f.status FROM functions f JOIN files ON files.id = f.file_id "
+        "WHERE f.id = ? AND files.project_id = ?",
+        (function_id, project_id),
+    ).fetchone()
+    if row is None:
+        raise ApiError(404, "FUNCTION_NOT_FOUND")
+    if row["status"] != body.status:
+        stamp = now()
+        db.execute(
+            "UPDATE functions SET status = ?, updated_at = ? WHERE id = ?",
+            (body.status, stamp, function_id),
+        )
+        db.execute(
+            "UPDATE projects SET revision = revision + 1, updated_at = ? WHERE id = ?",
+            (stamp, project_id),
+        )
+    saved = find(db, project_id)
+    db.execute("COMMIT")
+    return saved
 
 
 @router.patch("/{project_id}")

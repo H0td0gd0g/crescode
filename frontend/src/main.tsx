@@ -2,15 +2,15 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './i18n';
-import { loadPlugins, startMarks } from './plugins/store';
-import { startAutosave } from './store/autosave';
-import { start } from './store/projects';
+import { startMarks } from './plugins/store';
+import { startAutosave, startChecking } from './store/autosave';
+import { enter } from './store/auth';
 import './styles/base.css';
 
 startAutosave();
+startChecking();
 startMarks();
-void start();
-void loadPlugins();
+void enter();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

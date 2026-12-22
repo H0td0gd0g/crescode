@@ -3,13 +3,14 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.staticfiles import StaticFiles
 
 from . import errors
+from .auth import require_access
 from .db import init_db
-from .routes import plugins, projects
+from .routes import auth, plugins, projects
 
 # Blocks every request to another origin, so the app cannot reach outside at runtime.
 CSP = (
@@ -34,8 +35,9 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 errors.install(app)
-app.include_router(projects.router)
-app.include_router(plugins.router)
+app.include_router(auth.router)
+app.include_router(projects.router, dependencies=[Depends(require_access)])
+app.include_router(plugins.router, dependencies=[Depends(require_access)])
 
 
 @app.get("/api/health")
@@ -45,7 +47,7 @@ def health() -> dict[str, str]:
 
 @app.middleware("http")
 async def headers(request: Request, call_next):
-    # Browsers name the page a write comes from. Refuse other sites: the app has no login.
+    # Browsers name the page a write comes from. Refuse other sites.
     origin = request.headers.get("origin")
     foreign = origin is not None and urlsplit(origin).netloc != request.headers.get("host")
     if foreign and request.method not in ("GET", "HEAD"):
@@ -63,7 +65,7 @@ async def headers(request: Request, call_next):
     return response
 
 
-# The app has no login, so reject other host names (DNS rebinding).
+# Other host names could be another site pointing here (DNS rebinding).
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 
 static_dir = Path(os.environ.get("CRESCODE_STATIC", "/app/static"))

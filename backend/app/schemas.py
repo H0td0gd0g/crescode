@@ -121,6 +121,10 @@ class SaveDesign(Model):
     design: Design
 
 
+class FunctionStatus(Model):
+    status: Status
+
+
 class ImportProject(Model):
     name: Name
     design: Design

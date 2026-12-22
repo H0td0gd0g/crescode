@@ -45,6 +45,14 @@ CREATE TABLE IF NOT EXISTS plugins (
   code TEXT NOT NULL,
   enabled INTEGER NOT NULL DEFAULT 1
 );
+CREATE TABLE IF NOT EXISTS auth (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  password_hash TEXT
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  used_at INTEGER NOT NULL
+);
 CREATE INDEX IF NOT EXISTS files_project ON files(project_id);
 CREATE INDEX IF NOT EXISTS functions_file ON functions(file_id);
 CREATE INDEX IF NOT EXISTS calls_project ON calls(project_id);

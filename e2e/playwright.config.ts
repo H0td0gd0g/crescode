@@ -8,10 +8,12 @@ export default defineConfig({
   timeout: 45_000,
   expect: { timeout: 5_000 },
   reporter: 'line',
-  // Plugins belong to the whole app, so those tests must not run beside the others.
+  globalSetup: './setup.ts',
+  // Plugins and the password belong to the whole app, so those tests must not run beside the others.
   projects: [
-    { name: 'app', testIgnore: 'plugins.spec.ts' },
+    { name: 'app', testIgnore: ['plugins.spec.ts', 'auth.spec.ts'] },
     { name: 'plugins', testMatch: 'plugins.spec.ts', dependencies: ['app'] },
+    { name: 'auth', testMatch: 'auth.spec.ts', dependencies: ['plugins'] },
   ],
   use: {
     baseURL: process.env.CRESCODE_URL ?? 'http://127.0.0.1:8091',

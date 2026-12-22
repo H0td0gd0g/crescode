@@ -121,3 +121,32 @@ def test_list_counts_functions_by_status_per_project(client):
     counts = {p["name"]: p["counts"] for p in client.get("/api/projects").json()}
     assert counts["Full"] == {"todo": 1, "in_progress": 0, "done": 0, "on_hold": 1}
     assert set(counts["Empty"].values()) == {0}
+
+
+def test_one_status_can_be_set_without_the_design(client):
+    project = client.post("/api/projects", json={"name": "P"}).json()
+    other = client.post("/api/projects", json={"name": "Q"}).json()
+    base = f"/api/projects/{project['id']}"
+    file_id, fn_id = "0" * 31 + "a", "0" * 31 + "b"
+    file_id, fn_id = (f"{i[:8]}-{i[8:12]}-4000-8000-{i[20:]}" for i in (file_id, fn_id))
+    design = {
+        "files": [{"id": file_id, "name": "a.py", "x": 0, "y": 0, "width": 9, "height": 9}],
+        "functions": [{"id": fn_id, "fileId": file_id, "name": "f", "status": "todo", "x": 0, "y": 0,
+                       "role": "keep", "updatedAt": "2026-01-01T00:00:00Z"}],
+        "calls": [],
+    }
+    assert client.put(f"{base}/design", json={"revision": 0, "design": design}).status_code == 200
+
+    set_status = lambda b, value: client.patch(f"{b}/functions/{fn_id}", json={"status": value})
+    assert set_status(base, "done").json()["revision"] == 2
+    assert set_status(base, "done").json()["revision"] == 2  # nothing changed
+    assert client.get(f"{base}/info").json()["revision"] == 2
+    fn = client.get(base).json()["design"]["functions"][0]
+    assert (fn["status"], fn["role"]) == ("done", "keep")
+    assert fn["updatedAt"] != "2026-01-01T00:00:00Z"
+
+    assert set_status(base, "finished").status_code == 422
+    r = set_status(f"/api/projects/{other['id']}", "todo")
+    assert (r.status_code, r.json()["error"]["code"]) == (404, "FUNCTION_NOT_FOUND")
+    stale = client.put(f"{base}/design", json={"revision": 1, "design": design})
+    assert stale.json()["error"]["code"] == "REVISION_CONFLICT"

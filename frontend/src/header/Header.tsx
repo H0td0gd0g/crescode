@@ -8,6 +8,7 @@ import { showHome, start } from '../store/projects';
 import { useTheme } from '../store/theme';
 import { Button, Icon, IconButton } from '../ui/Button';
 import { ProgressBar } from '../ui/ProgressBar';
+import { PasswordMenu } from '../auth/PasswordMenu';
 import { ProjectMenu } from './ProjectMenu';
 import { TransferMenu } from './TransferMenu';
 
@@ -97,18 +98,18 @@ function LanguageSwitch() {
   );
 }
 
-export function Header() {
+export function Header({ locked = false }: { locked?: boolean }) {
   const { t } = useTranslation();
   const { theme, toggle } = useTheme();
-  const home = useStore((s) => s.view === 'home');
-  const ready = useStore((s) => s.phase.kind === 'ready');
+  const home = useStore((s) => s.view === 'home') || locked;
+  const ready = useStore((s) => s.phase.kind === 'ready') && !locked;
   return (
     <header className="flex h-12 shrink-0 items-center gap-4 border-b border-border bg-panel px-2">
       <button
         type="button"
         aria-label={t('home.open')}
         data-tip={home ? undefined : t('home.open')}
-        aria-current={home ? 'page' : undefined}
+        aria-current={home && !locked ? 'page' : undefined}
         disabled={!ready}
         onClick={() => void showHome()}
         className="-mr-3 flex size-9 shrink-0 items-center justify-center rounded-sm transition-colors enabled:hover:bg-hover"
@@ -125,7 +126,7 @@ export function Header() {
         </>
       )}
       <div className="ml-auto flex shrink-0 items-center gap-3">
-        <SaveStatus />
+        {!locked && <SaveStatus />}
         {!home && <TransferMenu />}
         <LanguageSwitch />
         <IconButton
@@ -134,6 +135,7 @@ export function Header() {
           tipEnd
           onClick={toggle}
         />
+        {!locked && <PasswordMenu />}
       </div>
     </header>
   );

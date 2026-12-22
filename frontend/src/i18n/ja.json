@@ -159,6 +159,26 @@
     "runFailed": "「{{name}}」を実行できませんでした",
     "markFailed": "「{{name}}」でエラーが発生しました"
   },
+  "auth": {
+    "menu": "パスワードとログアウト",
+    "setupTitle": "パスワードを設定",
+    "setupBody": "次からは、このパスワードでCrescodeを開きます。8文字以上にしてください。",
+    "loginTitle": "ログイン",
+    "password": "パスワード",
+    "repeat": "パスワード（確認）",
+    "current": "今のパスワード",
+    "new": "新しいパスワード",
+    "newRepeat": "新しいパスワード（確認）",
+    "login": "ログイン",
+    "logout": "ログアウト",
+    "set": "パスワードを設定",
+    "change": "パスワードを変更",
+    "changeBody": "ほかのブラウザとエディタは、ログアウトされます。",
+    "disable": "パスワードを使わない",
+    "disableTitle": "パスワードを使わない設定にしますか？",
+    "disableBody": "このPCを使う人は誰でも、設計図を見たり変更したりできるようになります。",
+    "mismatch": "2つのパスワードが違います"
+  },
   "error": {
     "PROJECT_NOT_FOUND": "このプロジェクトは削除されています",
     "REVISION_CONFLICT": "別のタブで変更されています",
@@ -174,6 +194,11 @@
     "PLUGIN_NOT_FOUND": "このプラグインは削除されています",
     "PLUGIN_FAILED": "プラグインでエラーが発生しました",
     "PLUGIN_TIMEOUT": "時間がかかりすぎたため、中止しました",
-    "DESIGN_CHANGED": "実行中に設計図が変更されたため、中止しました"
+    "DESIGN_CHANGED": "実行中に設計図が変更されたため、中止しました",
+    "NOT_SIGNED_IN": "ログインが必要です",
+    "WRONG_PASSWORD": "パスワードが違います",
+    "TOO_MANY_ATTEMPTS": "失敗が続いたため、30秒ほど待ってから試してください",
+    "PASSWORD_ALREADY_SET": "パスワードは設定済みです。再読み込みしてください",
+    "PASSWORD_NOT_SET": "パスワードは設定されていません。再読み込みしてください"
   }
 }

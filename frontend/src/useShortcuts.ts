@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { remove } from './canvas/actions';
+import { isInside, useAuth } from './store/auth';
 import { useStore } from './store/design';
 
 /** Undo, redo and delete, for both the canvas and the list. */
@@ -9,7 +10,7 @@ export function useShortcuts() {
       const target = event.target as HTMLElement;
       if (target.closest('input, textarea, select, dialog')) return;
       const { undo, redo, selection, view } = useStore.getState();
-      if (view === 'home') return; // the open design is out of sight
+      if (view === 'home' || !isInside(useAuth.getState().state)) return; // the open design is out of sight
       const key = event.key.toLowerCase();
       if ((event.ctrlKey || event.metaKey) && (key === 'z' || key === 'y')) {
         event.preventDefault();

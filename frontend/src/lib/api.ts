@@ -1,7 +1,14 @@
 import type { Plugin, PluginFile } from '../plugins/types';
 import type { Design, Project, ProjectSummary } from './types';
 
+export type AuthState = 'setup' | 'signedOut' | 'signedIn' | 'off';
+
 const CODES = [
+  'NOT_SIGNED_IN',
+  'WRONG_PASSWORD',
+  'TOO_MANY_ATTEMPTS',
+  'PASSWORD_ALREADY_SET',
+  'PASSWORD_NOT_SET',
   'PROJECT_NOT_FOUND',
   'REVISION_CONFLICT',
   'VALIDATION_FAILED',
@@ -30,6 +37,12 @@ export function errorCode(error: unknown): ErrorCode {
   return error instanceof ApiError ? error.code : 'REQUEST_FAILED';
 }
 
+/** Called when the server no longer knows this browser. */
+let onSignedOut = () => {};
+export const whenSignedOut = (callback: () => void) => {
+  onSignedOut = callback;
+};
+
 async function request<T>(path: string, method = 'GET', body?: unknown, keepalive = false) {
   const isFile = body instanceof Blob;
   const type = isFile ? 'application/zip' : 'application/json';
@@ -49,12 +62,23 @@ async function request<T>(path: string, method = 'GET', body?: unknown, keepaliv
       (json) => json?.error?.code,
       () => undefined,
     );
+    if (code === 'NOT_SIGNED_IN') onSignedOut();
     throw new ApiError(CODES.includes(code) ? code : 'REQUEST_FAILED');
   }
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
 
+const auth = (action: string, body = {}) => request<{ state: AuthState }>(`/auth/${action}`, 'POST', body);
+
 export const api = {
+  auth: {
+    state: () => request<{ state: AuthState }>('/auth'),
+    enable: (password: string) => auth('enable', { password }),
+    login: (password: string) => auth('login', { password }),
+    logout: () => auth('logout'),
+    change: (current: string, password: string) => auth('change', { current, password }),
+    disable: (current: string) => auth('disable', { current }),
+  },
   list: () => request<ProjectSummary[]>('/projects'),
   get: (id: string) => request<{ project: Project; design: Design }>(`/projects/${id}`),
   create: (name: string) => request<Project>('/projects', 'POST', { name }),
@@ -64,6 +88,8 @@ export const api = {
     request<{ project: Project; design: Design }>('/projects/import', 'POST', { name, design }),
   save: (id: string, revision: number, design: Design, keepalive: boolean) =>
     request<Project>(`/projects/${id}/design`, 'PUT', { revision, design }, keepalive),
+  /** The project without its design, to notice a new revision. */
+  info: (id: string) => request<Project>(`/projects/${id}/info`),
   /** Returns the design if it is valid. Stores nothing. */
   checkDesign: (design: unknown) => request<Design>('/projects/check-design', 'POST', design),
   plugins: {

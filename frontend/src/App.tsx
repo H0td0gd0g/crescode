@@ -2,12 +2,13 @@ import { TriangleAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Canvas } from './canvas/Canvas';
+import { LoginScreen } from './auth/LoginScreen';
 import { Header } from './header/Header';
 import { Panel } from './panel/Panel';
 import { Home } from './home/Home';
 import { ListView } from './list/ListView';
+import { enter, isInside, useAuth } from './store/auth';
 import { useStore } from './store/design';
-import { start } from './store/projects';
 import { Button, Icon } from './ui/Button';
 import { useShortcuts } from './useShortcuts';
 
@@ -33,14 +34,26 @@ function Loading() {
 
 export function App() {
   const { t } = useTranslation();
+  const auth = useAuth((s) => s.state);
   const phase = useStore((s) => s.phase);
   const view = useStore((s) => s.view);
   const name = useStore((s) => s.project?.name);
   const projectId = useStore((s) => s.project?.id);
   useShortcuts();
+  const locked = auth !== null && !isInside(auth);
   useEffect(() => {
-    if (name) document.title = view === 'home' ? t('app.name') : name;
-  }, [name, view, t]);
+    if (locked) document.title = t('app.name');
+    else if (name) document.title = view === 'home' ? t('app.name') : name;
+  }, [name, view, locked, t]);
+
+  if (locked) {
+    return (
+      <div className="flex h-full flex-col">
+        <Header locked />
+        <LoginScreen key={auth} setup={auth === 'setup'} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full flex-col">
@@ -59,7 +72,7 @@ export function App() {
             <Icon of={TriangleAlert} />
             {t(`error.${phase.code}`)}
           </p>
-          <Button variant="primary" onClick={() => void start()}>
+          <Button variant="primary" onClick={() => void enter()}>
             {t('app.retry')}
           </Button>
         </main>

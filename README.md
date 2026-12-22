@@ -16,7 +16,21 @@ docker compose up -d --build
 http://localhost:8080 を開きます。止めるときは `docker compose down` です。
 `-v` を付けると**すべての設計図が消えます**。
 
-ログイン機能がないため、このPCからしか開けません。ポートは `CRESCODE_PORT=9000 docker compose up -d` で変えられます。
+開けるのはこのPCからだけです。ポートは `CRESCODE_PORT=9000 docker compose up -d` で変えられます。
+
+## パスワード
+
+初めて開くとパスワードの設定画面が出て、次からはログインが必要になります。
+右上の鍵のアイコンから、変更、ログアウト、「パスワードを使わない」への切り替えができます。
+
+パスワードはbcrypt（Blowfishをもとにした方式）でハッシュ化して保存し、元の文字は残しません。
+設計図そのものは暗号化しないため、このPCのDockerを操作できる人は、パスワードなしでも読めます。
+
+忘れたときは次のコマンドで消し、新しく設定します。設計図は残ります。
+
+```sh
+docker compose exec app python -m app.auth reset
+```
 
 ## 使い方
 
@@ -59,7 +73,7 @@ scripts/pack-plugins.py
 docker compose exec -T app python -m app.backup dump > crescode-backup.db
 ```
 
-復元すると、**今のデータはバックアップの内容に置き換わります**。
+復元すると、**今のデータはバックアップの内容に置き換わります**。パスワードもバックアップしたときのものに戻ります。
 
 ```sh
 docker compose down

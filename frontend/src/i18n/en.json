@@ -159,6 +159,26 @@
     "runFailed": "Could not run {{name}}",
     "markFailed": "{{name}} had an error"
   },
+  "auth": {
+    "menu": "Password and log out",
+    "setupTitle": "Set a password",
+    "setupBody": "You will use it to open Crescode from now on. Use at least 8 characters.",
+    "loginTitle": "Log in",
+    "password": "Password",
+    "repeat": "Password again",
+    "current": "Current password",
+    "new": "New password",
+    "newRepeat": "New password again",
+    "login": "Log in",
+    "logout": "Log out",
+    "set": "Set a password",
+    "change": "Change password",
+    "changeBody": "Other browsers and editors will be logged out.",
+    "disable": "Stop using a password",
+    "disableTitle": "Stop using a password?",
+    "disableBody": "Anyone who uses this computer will be able to see and change your designs.",
+    "mismatch": "The two passwords are different"
+  },
   "error": {
     "PROJECT_NOT_FOUND": "This project was deleted",
     "REVISION_CONFLICT": "Changed in another tab",
@@ -174,6 +194,11 @@
     "PLUGIN_NOT_FOUND": "This plugin has been removed",
     "PLUGIN_FAILED": "The plugin had an error",
     "PLUGIN_TIMEOUT": "Stopped because it took too long",
-    "DESIGN_CHANGED": "Stopped because the design changed while it was running"
+    "DESIGN_CHANGED": "Stopped because the design changed while it was running",
+    "NOT_SIGNED_IN": "You need to log in",
+    "WRONG_PASSWORD": "Wrong password",
+    "TOO_MANY_ATTEMPTS": "Too many wrong passwords. Wait about 30 seconds and try again",
+    "PASSWORD_ALREADY_SET": "A password is already set. Reload the page",
+    "PASSWORD_NOT_SET": "No password is set. Reload the page"
   }
 }
