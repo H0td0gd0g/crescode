@@ -160,7 +160,12 @@
     "markFailed": "{{name}} had an error"
   },
   "auth": {
-    "menu": "Password and log out",
+    "menu": "Password settings",
+    "askTitle": "Use a password?",
+    "askBody": "If you choose No, anyone who uses this computer can see and change your designs. You can change this later with the lock icon at the top right.",
+    "yes": "Yes",
+    "no": "No",
+    "back": "Back",
     "setupTitle": "Set a password",
     "setupBody": "You will use it to open Crescode from now on. Use at least 8 characters.",
     "loginTitle": "Log in",

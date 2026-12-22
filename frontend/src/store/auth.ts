@@ -41,6 +41,12 @@ export async function enablePassword(password: string) {
   if (!wasInside) void load();
 }
 
+/** The first choice was to use no password. */
+export async function skipPassword() {
+  useAuth.setState(await api.auth.skip());
+  void load();
+}
+
 export const changePassword = async (current: string, password: string) =>
   useAuth.setState(await api.auth.change(current, password));
 export const disablePassword = async (current: string) => useAuth.setState(await api.auth.disable(current));

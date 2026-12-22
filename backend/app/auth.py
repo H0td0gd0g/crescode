@@ -146,4 +146,4 @@ if __name__ == "__main__":
     if sys.argv[1:] != ["reset"]:
         raise SystemExit(__doc__)
     reset()
-    print("The password was removed. Open Crescode to set a new one.")
+    print("The password was removed. Open Crescode to choose again.")

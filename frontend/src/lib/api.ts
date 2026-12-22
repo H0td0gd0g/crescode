@@ -74,6 +74,7 @@ export const api = {
   auth: {
     state: () => request<{ state: AuthState }>('/auth'),
     enable: (password: string) => auth('enable', { password }),
+    skip: () => auth('skip'),
     login: (password: string) => auth('login', { password }),
     logout: () => auth('logout'),
     change: (current: string, password: string) => auth('change', { current, password }),

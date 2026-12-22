@@ -23,20 +23,20 @@ def other(client):
     return TestClient(client.app, base_url="http://localhost")
 
 
-def test_everything_but_signing_in_is_closed(visitor):
+def test_everything_but_signing_in_is_closed(other):
     def is_open(response):
         return response.status_code != 401 or response.json()["error"]["code"] != "NOT_SIGNED_IN"
 
-    paths = visitor.app.openapi()["paths"]
+    paths = other.app.openapi()["paths"]
     found = {
         f"{method.upper()} {path}"
         for path, methods in paths.items()
         for method in methods
-        if is_open(visitor.request(method, re.sub(r"{\w+}", "x", path)))
+        if is_open(other.request(method, re.sub(r"{\w+}", "x", path)))
     }
     assert len(paths) > 12
     assert found == {
-        "GET /api/health", "GET /api/auth", "POST /api/auth/enable",
+        "GET /api/health", "GET /api/auth", "POST /api/auth/enable", "POST /api/auth/skip",
         "POST /api/auth/login", "POST /api/auth/logout",
     }
 
@@ -47,6 +47,18 @@ def test_password_is_on_from_the_start(visitor):
     assert post(visitor, "enable", password="short") == (422, "VALIDATION_FAILED")
     assert post(visitor, "enable", password=PASSWORD) == (200, "signedIn")
     assert visitor.get("/api/projects").status_code == 200
+
+
+def test_no_password_can_be_the_first_choice(visitor):
+    assert post(visitor, "skip") == (200, "off")
+    assert visitor.get("/api/projects").status_code == 200
+    assert post(visitor, "enable", password=PASSWORD) == (200, "signedIn")
+
+
+def test_skipping_never_removes_a_password(client, other):
+    assert post(other, "skip") == (409, "PASSWORD_ALREADY_SET")
+    assert state(other) == "signedOut"
+    assert state(client) == "signedIn"
 
 
 def test_sign_in_and_out(client, other):

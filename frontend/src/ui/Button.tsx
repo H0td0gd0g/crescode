@@ -8,13 +8,13 @@ export function Icon({ of: Glyph }: { of: LucideIcon }) {
 type ButtonProps = ComponentProps<'button'> & { variant?: 'primary' | 'plain'; icon?: LucideIcon };
 
 const base =
-  'inline-flex h-7 items-center justify-center gap-1.5 rounded-sm px-2.5 whitespace-nowrap transition-colors disabled:text-sub disabled:opacity-50';
+  'inline-flex h-7 items-center justify-center gap-1.5 rounded-sm px-2.5 whitespace-nowrap transition-colors disabled:opacity-50';
 
 export function Button({ variant = 'plain', icon, className = '', children, ...rest }: ButtonProps) {
   const look =
     variant === 'primary'
-      ? 'bg-button font-semibold text-on-button enabled:hover:bg-button-hover disabled:text-on-button'
-      : 'enabled:hover:bg-hover';
+      ? 'bg-button font-semibold text-on-button enabled:hover:bg-button-hover'
+      : 'enabled:hover:bg-hover disabled:text-sub';
   return (
     <button type="button" className={`${base} ${look} ${className}`} {...rest}>
       {icon && <Icon of={icon} />}
@@ -38,7 +38,7 @@ export function IconButton({ icon, label, tip = label, tipEnd, className = '', .
       aria-label={label}
       data-tip={tip}
       data-tip-end={tipEnd || undefined}
-      className={`${base} w-7 !px-0 enabled:hover:bg-hover ${className}`}
+      className={`${base} w-7 !px-0 enabled:hover:bg-hover disabled:text-sub ${className}`}
       {...rest}
     >
       <Icon of={icon} />

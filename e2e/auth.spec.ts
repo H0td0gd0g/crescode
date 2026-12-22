@@ -14,7 +14,7 @@ test.afterEach(async ({ page }) => {
   await page.request.post('/api/auth/disable', { data: { current } });
   expect(await (await page.request.get('/api/auth')).json()).toEqual({ state: 'off' });
 });
-const menu = (page: Page) => page.getByRole('button', { name: /^(Password and log out|パスワードとログアウト)$/ }).click();
+const menu = (page: Page) => page.getByRole('button', { name: /^(Password settings|パスワードの設定)$/ }).click();
 const logIn = async (page: Page, password: string) => {
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.keyboard.press('Enter');
@@ -47,8 +47,11 @@ for (const theme of ['dark', 'light'] as const) {
       // What a new installation shows.
       await page.route('**/api/auth', (r) => r.fulfill({ json: { state: 'setup' } }));
       await page.reload();
+      await expect(page.getByRole('heading', { name: ja ? 'パスワードを使いますか？' : 'Use a password?' })).toBeVisible();
+      await shot('4-ask');
+      await page.getByRole('button', { name: ja ? 'はい' : 'Yes' }).click();
       await expect(page.locator('input')).toHaveCount(2);
-      await shot('4-setup');
+      await shot('5-setup');
       await page.unroute('**/api/auth');
     });
   }
@@ -97,6 +100,34 @@ test('set, log out, log in, change and switch off', async ({ page }) => {
   await page.context().clearCookies();
   await page.reload();
   await expect(page).toHaveTitle('Secret'); // no password asked
+});
+
+test('the first visit asks whether to use a password', async ({ page }) => {
+  await openProject(page, page.request, 'First');
+  const firstVisit = async () => {
+    await page.route('**/api/auth', (r) => r.fulfill({ json: { state: 'setup' } }));
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Use a password?' })).toBeVisible();
+    await page.unroute('**/api/auth');
+  };
+  await firstVisit();
+  await page.getByRole('button', { name: 'No', exact: true }).click();
+  await expect(page).toHaveTitle('First');
+  await page.reload();
+  await expect(page).toHaveTitle('First'); // not asked again
+  await menu(page);
+  await expect(page.getByRole('menuitem', { name: 'Set a password' })).toBeVisible();
+
+  await firstVisit();
+  await page.getByRole('button', { name: 'Yes', exact: true }).click();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Yes', exact: true }).click();
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Password again').fill(PASSWORD);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveTitle('First');
+  current = PASSWORD;
+  expect(await (await page.request.get('/api/auth')).json()).toEqual({ state: 'signedIn' });
 });
 
 test('work done after being logged out elsewhere is kept and saved', async ({ page }) => {

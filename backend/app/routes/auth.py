@@ -68,6 +68,17 @@ def enable(body: NewPassword, response: Response, db: Db) -> AuthState:
     return AuthState(state="signedIn")
 
 
+@router.post("/skip")
+def skip(db: Db) -> AuthState:
+    """The first choice can also be to use no password. It never removes one that is set."""
+    db.execute("BEGIN IMMEDIATE")
+    if auth.stored_hash(db)[1] is not None:
+        raise ApiError(409, "PASSWORD_ALREADY_SET")
+    auth.store_hash(db, None)
+    db.execute("COMMIT")
+    return AuthState(state="off")
+
+
 @router.post("/login")
 def login(body: Login, response: Response, db: Db) -> Token | AuthState:
     auth.check_password(db, body.password)
