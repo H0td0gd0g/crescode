@@ -6,35 +6,17 @@
 
 ![ファイルの箱の中に関数が並び、矢印でつながっている画面](docs/images/overview.png)
 
-## 使い方
-
-### 1. 箱を置く
-
-何もないところをダブルクリックするとファイルの箱ができます。箱の「+」で関数を足します。
-
-### 2. つなぐ
-
-関数の右の○から、呼び出す関数までドラッグします。
-
-<img src="docs/images/connect.png" alt="関数から別の関数へ矢印を引いているところ" width="640">
-
-### 3. つながりを見る
-
-関数を押すと、関係する矢印だけが光ります。右には、呼び出す関数と呼び出し元が並びます。
+**どの関数がどこにつながるか、ひと目でわかる**
 
 ![loginを選び、つながっている関数と矢印が強調された画面](docs/images/connections.png)
 
-### 4. 進み具合を付ける
-
-左のアイコンを押して状態を選びます。完了率は自動で計算されます。
-
-<img src="docs/images/status.png" alt="未着手、作業中、完了、保留から状態を選ぶメニュー" width="640">
-
-### 5. 使うライブラリを書く
-
-右の欄に書いておくと箱に印が付き、押すと一覧が出ます。
-
-<img src="docs/images/library.png" alt="関数が使うライブラリの一覧" width="640">
+<table>
+<tr>
+<td align="center"><img src="docs/images/connect.png" alt="関数から別の関数へ矢印を引いているところ"><br>線を引いてつなぐ</td>
+<td align="center"><img src="docs/images/status.png" alt="未着手、作業中、完了、保留から状態を選ぶメニュー"><br>進み具合を付ける</td>
+<td align="center"><img src="docs/images/library.png" alt="関数が使うライブラリの一覧"><br>使うライブラリを見る</td>
+</tr>
+</table>
 
 ## 始める
 
@@ -52,7 +34,7 @@ Linuxでは、クリックで起動し、閉じると止まるアイコンも作
 scripts/desktop.sh install
 ```
 
-パスワード、プラグイン、バックアップ、開発については[手引き](docs/guide.md)にあります。
+操作方法、パスワード、プラグイン、バックアップ、開発については[手引き](docs/guide.md)にあります。
 
 ## ライセンス
 
