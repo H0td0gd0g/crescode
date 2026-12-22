@@ -3,6 +3,7 @@ import {
   MiniMap,
   ReactFlow,
   ReactFlowProvider,
+  useOnViewportChange,
   useReactFlow,
   type AriaLabelConfig,
   type OnConnectEnd,
@@ -228,10 +229,34 @@ function CanvasView() {
     return () => window.clearTimeout(timer);
   }, [soleId, dragging, flow]);
 
+  const boxMenuAt = useRef({ x: 0, y: 0 });
   const openBoxMenu = useCallback(
-    (kind: 'status' | 'libraries', id: string, anchor: DOMRect) => setMenu({ x: anchor.left, y: anchor.bottom + 4, kind, id }),
-    [],
+    (kind: 'status' | 'libraries', id: string, anchor: DOMRect) => {
+      const at = { x: anchor.left, y: anchor.bottom + 4 };
+      boxMenuAt.current = flow.screenToFlowPosition(at, { snapToGrid: false });
+      setMenu({ ...at, kind, id });
+      if (kind === 'libraries') select([id]); // the panel is where they are edited
+    },
+    [flow, select],
   );
+  // Opening the panel can move the canvas. The menu then stays below its box.
+  useOnViewportChange({
+    onChange: ({ x, y, zoom }) => {
+      const at = boxMenuAt.current;
+      const view = area.current!.getBoundingClientRect();
+      setMenu((open) =>
+        open?.kind === 'status' || open?.kind === 'libraries'
+          ? { ...open, x: view.left + at.x * zoom + x, y: view.top + at.y * zoom + y }
+          : open,
+      );
+    },
+  });
+  const panel = useStore((s) => s.panel);
+  const showsLibraries = menu?.kind === 'libraries' && menu.id;
+  useEffect(() => {
+    if (!panel || !showsLibraries) return;
+    document.querySelector(`[data-panel] section[aria-label="${t('panel.apis')}"]`)?.scrollIntoView({ block: 'nearest' });
+  }, [panel, showsLibraries, t]);
   const menuFunction = menu && design.functions.find((f) => f.id === menu.id);
 
   const setDropTarget = (id?: string) =>
