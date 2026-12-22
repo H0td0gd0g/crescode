@@ -28,7 +28,7 @@ Docker（Compose v2）が必要です。
 docker compose up -d --build
 ```
 
-http://localhost:8080 を開きます。
+http://localhost:8888 を開きます。
 
 Linuxでは、クリックで起動し、閉じると止まるアイコンも作れます。
 

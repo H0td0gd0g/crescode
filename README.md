@@ -28,7 +28,7 @@ You need Docker with Compose v2.
 docker compose up -d --build
 ```
 
-Then open http://localhost:8080.
+Then open http://localhost:8888.
 
 On Linux, you can also add an icon that starts Crescode with a click and stops it when you close the window.
 
