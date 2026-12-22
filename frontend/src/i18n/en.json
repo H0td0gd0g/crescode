@@ -62,7 +62,8 @@
     "portOut": "Drag to the function this calls",
     "portIn": "Drag to the function that calls this",
     "nodeHelp": "Press Enter to select, Delete to remove.",
-    "edgeHelp": "Press Enter to select, Delete to remove."
+    "edgeHelp": "Press Enter to select, Delete to remove.",
+    "connectHint": "To connect functions, drag from the circle on the right of one to the function it calls"
   },
   "status": {
     "label": "Status",
@@ -95,7 +96,13 @@
     "add": "Add",
     "removeParam": "Remove parameter",
     "removeApi": "Remove API",
-    "removeTask": "Remove task"
+    "removeTask": "Remove task",
+    "calls": "Calls",
+    "calledBy": "Called by",
+    "callsAdd": "Add a function it calls",
+    "calledByAdd": "Add a caller",
+    "unlink": "Remove the connection to {{name}}",
+    "unlinkTip": "Remove connection"
   },
   "view": {
     "label": "Switch view",

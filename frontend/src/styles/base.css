@@ -140,6 +140,12 @@ button:not(:disabled) {
 .react-flow__edge.selected .react-flow__edge-path {
   stroke-width: 2;
 }
+.react-flow__edge .dimmed-call {
+  opacity: 0.25;
+}
+.react-flow__edge .active-call {
+  stroke-width: 2;
+}
 .react-flow__edge .active-call,
 .react-flow__edge:hover .react-flow__edge-path {
   stroke: var(--accent);
@@ -176,11 +182,11 @@ button:not(:disabled) {
   content: '';
   position: absolute;
   inset: 0;
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   margin: auto;
   border: 1.5px solid var(--arrow);
-  border-radius: 4px;
+  border-radius: 5px;
   background: var(--panel);
 }
 .react-flow__handle.port:hover::after,

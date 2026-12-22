@@ -62,7 +62,8 @@
     "portOut": "ドラッグして呼び出し先につなぐ",
     "portIn": "ドラッグして呼び出し元につなぐ",
     "nodeHelp": "Enterで選択、Deleteで削除します。",
-    "edgeHelp": "Enterで選択、Deleteで削除します。"
+    "edgeHelp": "Enterで選択、Deleteで削除します。",
+    "connectHint": "関数の右端の○を、呼び出す関数までドラッグすると矢印でつながります"
   },
   "status": {
     "label": "状態",
@@ -95,7 +96,13 @@
     "add": "追加",
     "removeParam": "引数を削除",
     "removeApi": "APIを削除",
-    "removeTask": "作業を削除"
+    "removeTask": "作業を削除",
+    "calls": "この関数が呼び出す関数",
+    "calledBy": "この関数を呼び出している関数",
+    "callsAdd": "呼び出す関数を追加",
+    "calledByAdd": "呼び出し元を追加",
+    "unlink": "「{{name}}」とのつながりを削除",
+    "unlinkTip": "つながりを削除"
   },
   "view": {
     "label": "画面の切り替え",

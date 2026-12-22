@@ -22,7 +22,7 @@ import { Menu, MenuItem, StatusChoices } from '../ui/Menu';
 import { addFile, addFunction, connect, remove } from './actions';
 import { ArrowMarkers, CallEdge, type CallEdgeType } from './CallEdge';
 import { FileNode, type FileNodeType } from './FileNode';
-import { FunctionNode, StatusMenuContext, type FunctionNodeType } from './FunctionNode';
+import { FunctionNode, LinkedContext, StatusMenuContext, type FunctionNodeType } from './FunctionNode';
 import { Toolbar } from './Toolbar';
 
 type CanvasNode = FileNodeType | FunctionNodeType;
@@ -79,6 +79,7 @@ function CanvasView() {
   const [nodes, setNodes] = useState<CanvasNode[]>([]);
   const [connecting, setConnecting] = useState(false);
   const [menu, setMenu] = useState<ContextMenu | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
   const closeMenu = useCallback(() => setMenu(null), []);
 
   // The store holds finished edits; this local copy also follows a drag in progress.
@@ -95,7 +96,17 @@ function CanvasView() {
   }, [design, selection, t]);
   useLayoutEffect(sync, [sync]);
 
+  // Selecting or pointing at a function or an arrow brings out what is connected to it.
+  const active = useMemo(() => {
+    const touching = (ids: Set<string>) =>
+      design.calls.filter((c) => ids.has(c.id) || ids.has(c.sourceId) || ids.has(c.targetId));
+    const chosen = touching(selection);
+    return chosen.length || !hovered ? chosen : touching(new Set([hovered]));
+  }, [design, selection, hovered]);
+  const linked = useMemo(() => new Set(active.flatMap((c) => [c.sourceId, c.targetId])), [active]);
+
   const edges = useMemo(() => {
+    const activeIds = new Set(active.map((c) => c.id));
     const functions = new Map(design.functions.map((f) => [f.id, f]));
     const frames = design.files.map((f) => ({ id: f.id, ...fileRect(f, design) }));
     const pairs = new Set(design.calls.map((c) => c.sourceId + c.targetId));
@@ -118,12 +129,12 @@ function CanvasView() {
           shift: mutual ? (c.sourceId < c.targetId ? 6 : -6) : 0,
           lane: index % 5,
           obstacles: frames.filter((f) => f.id !== source.fileId && f.id !== target.fileId),
-          // Selecting a function shows what it calls and what calls it.
-          active: selection.has(c.sourceId) || selection.has(c.targetId),
+          active: activeIds.has(c.id),
+          dimmed: activeIds.size > 0 && !activeIds.has(c.id),
         },
       };
     });
-  }, [design, selection, t]);
+  }, [design, selection, active, t]);
 
   const onSelect = (changes: { id: string; selected: boolean }[]) => {
     if (changes.length === 0) return;
@@ -180,6 +191,19 @@ function CanvasView() {
       return;
     }
     if (dragging) return;
+    // Following a link in the panel can lead to a function outside the view.
+    const { design: now } = useStore.getState();
+    const chosen = now.functions.find((f) => f.id === soleId);
+    const home = now.files.find((f) => f.id === chosen?.fileId);
+    if (chosen && home) {
+      const x = home.x + chosen.x + FN_WIDTH / 2;
+      const y = home.y + chosen.y + FN_HEIGHT / 2;
+      const at = flow.flowToScreenPosition({ x, y });
+      const view = area.current!.getBoundingClientRect();
+      if (at.x < view.left || at.x > view.right || at.y < view.top || at.y > view.bottom) {
+        void flow.setCenter(x, y, { zoom: flow.getZoom(), duration: 0 });
+      }
+    }
     // Read from the store each time: a finished drag commits its position after this effect runs.
     const right = () => {
       const { design: latest } = useStore.getState();
@@ -267,6 +291,7 @@ function CanvasView() {
       >
         <ArrowMarkers />
         <StatusMenuContext value={openStatusMenu}>
+        <LinkedContext value={linked}>
         <ReactFlow<CanvasNode, CallEdgeType>
           aria-label={t('canvas.label')}
           ariaLabelConfig={aria}
@@ -285,6 +310,10 @@ function CanvasView() {
             commit((d) => move(d, new Map(dragged.map((n) => [n.id, n.position]))));
             sync(); // puts back anything that was dropped outside a file
           }}
+          onNodeMouseEnter={(_, node) => setHovered(node.type === 'function' ? node.id : null)}
+          onNodeMouseLeave={() => setHovered(null)}
+          onEdgeMouseEnter={(_, edge) => setHovered(edge.id)}
+          onEdgeMouseLeave={() => setHovered(null)}
           onNodeDoubleClick={(_, node) => edit(node.id)}
           onConnectStart={() => setConnecting(true)}
           onConnect={({ source, target }) => connect(source, target)}
@@ -314,7 +343,13 @@ function CanvasView() {
             style={{ width: 176, height: 120 }}
           />
         </ReactFlow>
+        </LinkedContext>
         </StatusMenuContext>
+        {design.functions.length > 1 && design.calls.length === 0 && (
+          <p className="pointer-events-none absolute inset-x-0 bottom-4 mx-auto w-fit rounded-sm border border-border bg-panel px-3 py-1.5">
+            {t('canvas.connectHint')}
+          </p>
+        )}
         {design.files.length === 0 && (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3">
             <p className="text-sub">{t('canvas.empty')}</p>

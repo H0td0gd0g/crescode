@@ -7,6 +7,7 @@ import { PluginRows } from '../plugins/PluginRows';
 import { soleSelection, useStore } from '../store/design';
 import { IconButton } from '../ui/Button';
 import { statusColor, StatusIcon } from '../ui/StatusIcon';
+import { Links } from './Links';
 import { NameInput, Rows, Section, TextArea, TextInput } from './fields';
 
 export const PANEL_WIDTH = 340;
@@ -39,6 +40,8 @@ function FunctionDetails({ fn }: { fn: FunctionItem }) {
           ))}
         </div>
       </Section>
+      <Links fn={fn} direction="calls" />
+      <Links fn={fn} direction="calledBy" />
       <TextArea label={t('panel.role')} value={fn.role} onChange={(role) => update({ role }, 'role')} />
       <Rows
         label={t('panel.params')}

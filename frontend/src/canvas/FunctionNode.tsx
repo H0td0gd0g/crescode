@@ -9,17 +9,22 @@ import { ItemName } from './ItemName';
 /** Opens the status menu below the clicked icon. */
 export const StatusMenuContext = createContext<(id: string, anchor: DOMRect) => void>(() => {});
 
+/** Functions at the other end of the highlighted arrows. */
+export const LinkedContext = createContext<ReadonlySet<string>>(new Set());
+
 export type FunctionNodeType = Node<{ fn: FunctionItem }, 'function'>;
 
 export function FunctionNode({ id, data, selected }: NodeProps<FunctionNodeType>) {
   const { t } = useTranslation();
   const openStatusMenu = useContext(StatusMenuContext);
   const marked = useIsMarked(id);
+  const linked = useContext(LinkedContext).has(id);
   const status = t(`status.${data.fn.status}`);
   return (
     <div
       data-marked={marked || undefined}
-      className={`function-box flex h-full items-center gap-1 rounded-sm border bg-panel pr-3 pl-2.5 transition-colors ${selected ? 'border-accent' : marked ? 'border-text' : 'border-border'}`}
+      data-linked={linked || undefined}
+      className={`function-box flex h-full items-center gap-1 rounded-sm border bg-panel pr-3 pl-2.5 transition-colors ${selected ? 'border-accent outline outline-accent' : linked ? 'border-accent' : marked ? 'border-text' : 'border-border'}`}
     >
       <Handle type="target" position={Position.Left} className="port" aria-label={t('canvas.portIn')} title={t('canvas.portIn')} />
       <button

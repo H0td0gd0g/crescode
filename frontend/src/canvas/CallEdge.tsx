@@ -3,7 +3,7 @@ import { callPath, type Rect } from '../lib/callPath';
 import { FN_HEIGHT, FN_WIDTH } from '../lib/geometry';
 
 export type CallEdgeType = Edge<
-  { shift: number; lane: number; obstacles: Rect[]; active: boolean },
+  { shift: number; lane: number; obstacles: Rect[]; active: boolean; dimmed: boolean },
   'call'
 >;
 
@@ -21,7 +21,7 @@ export function CallEdge({ id, source, target, selected, data }: EdgeProps<CallE
       id={id}
       path={callPath(rect(from), rect(to), { self: source === target, ...data })}
       markerEnd={`url(#${selected || data.active ? 'arrow-selected' : 'arrow'})`}
-      className={data.active ? 'active-call' : undefined}
+      className={data.active ? 'active-call' : data.dimmed ? 'dimmed-call' : undefined}
       interactionWidth={16}
     />
   );
@@ -32,7 +32,7 @@ export function ArrowMarkers() {
     <svg aria-hidden className="absolute size-0">
       <defs>
         {(['arrow', 'arrow-selected'] as const).map((id) => (
-          <marker key={id} id={id} viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+          <marker key={id} id={id} viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
             <path d="M0 0 8 4 0 8z" className={id === 'arrow' ? 'fill-(--arrow)' : 'fill-accent'} />
           </marker>
         ))}
