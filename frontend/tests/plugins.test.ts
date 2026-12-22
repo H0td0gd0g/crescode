@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import type { Design, FunctionItem, Status } from '../src/lib/types';
 import { zip } from '../src/lib/zip';
-import { checkExport, checkMarks, checkRows, dateChanges } from '../src/plugins/results';
+import { checkExport, checkMarks, checkRows, checkView, dateChanges } from '../src/plugins/results';
 
 const ROOT = new URL('../../plugins/', import.meta.url).pathname;
 const read = (path: string) => readFileSync(ROOT + path, 'utf8');
@@ -36,7 +36,7 @@ test('every plugin has matching texts and a label for all it adds', () => {
     const [ja, en] = ['ja', 'en'].map((l) => Object.keys(JSON.parse(read(`${id}/${l}.json`))));
     expect(manifest.id).toBe(id);
     expect(ja).toEqual(en);
-    const labels = ['exports', 'commands', 'marks'].flatMap((k) => (manifest[k] ?? []).map((c: any) => c.label));
+    const labels = ['exports', 'commands', 'marks', 'views'].flatMap((k) => (manifest[k] ?? []).map((c: any) => c.label));
     expect(en).toEqual(expect.arrayContaining(['name', 'description', ...labels]));
   }
 });
@@ -121,4 +121,13 @@ test('equal input gives an equal zip', () => {
   const files = [{ path: 'あ/a.py', content: 'x' }];
   expect(zip(files)).toEqual(zip(files));
   expect([...zip(files).slice(0, 4)]).toEqual([0x50, 0x4b, 3, 4]);
+});
+
+test('a view is refused when it is not a list of lines', () => {
+  const item = { id: 'a', title: 'A', fields: [{ key: 'a', label: 'Version' }], rows: [{ value: 'x' }] };
+  expect(checkView({ items: [item, { id: 'b', title: 'B' }] }).items[1]).toMatchObject({ fields: [], rows: [] });
+  for (const bad of [null, [], { items: [item, item] }, { items: [{ id: 'a' }] }, { items: [{ ...item, fields: [{ key: '', label: '' }] }] },
+    { items: [{ ...item, note: 1 }] }, { items: [], message: 1 }]) {
+    expect(() => checkView(bad)).toThrow();
+  }
 });

@@ -223,3 +223,39 @@ test('files that are not plugins are refused, and removal asks first', async ({ 
   await page.getByRole('button', { name: 'Delete', exact: true }).last().click();
   await expect(page.getByText('No plugins')).toBeVisible();
 });
+
+test('a view keeps what is typed, for each project, and exports it', async ({ page }) => {
+  await install(page, pack({ views: [{ id: 'v', label: 'open' }], exports: [{ id: 'e', label: 'save' }] }, { open: 'My list', save: 'Save list' }, `
+    crescode.register({
+      views: { v: ({ design, values }) => ({ items: ['constructor', 'b'].map((id) => ({
+        id, title: id, note: Object.hasOwn(values, id) ? values[id] : 'none',
+        fields: [{ key: id, label: 'Version' }], rows: [{ label: 'Functions', value: String(design.functions.length) }] })) }) },
+      exports: { e: ({ values }) => ({ files: [{ path: 'list.json', content: JSON.stringify(values) }] }) },
+    });`));
+  await openSample(page, 'View');
+  await choose(page, 'My list');
+  const dialog = page.getByRole('dialog', { name: 'My list' });
+  const row = dialog.getByRole('button', { name: /^constructor/ });
+  await expect(row).toHaveText(/none/);
+  await expect(dialog.getByRole('textbox')).toHaveCount(0); // closed at first
+  await row.click();
+  await expect(dialog.getByRole('textbox', { name: 'Version' })).toHaveValue('');
+  await expect(dialog).toContainText('Functions');
+  await dialog.getByRole('textbox', { name: 'Version' }).pressSequentially('1.2.3');
+  await expect(row).toHaveText(/1\.2\.3/);
+  const wait = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Save list' }).click();
+  expect(JSON.parse(readFileSync((await (await wait).path())!, 'utf8'))).toEqual({ constructor: '1.2.3' });
+
+  // Closing right after the last key loses nothing.
+  await dialog.getByRole('textbox', { name: 'Version' }).press('End');
+  await page.keyboard.type('45');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await page.reload();
+  await choose(page, 'My list');
+  await expect(row).toHaveText(/1\.2\.345/);
+  await openSample(page, 'Other');
+  await choose(page, 'My list');
+  await expect(row).toHaveText(/none/);
+});

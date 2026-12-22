@@ -67,3 +67,28 @@ def test_writes_from_other_sites_are_refused(client):
     assert client.get("/api/plugins").json() == []
     same = client.post("/api/plugins", content=pack(), headers={"origin": "http://localhost"})
     assert same.status_code == 201
+
+
+def test_values_belong_to_one_project_and_outlive_the_plugin(client):
+    a, b = (client.post("/api/projects", json={"name": n}).json()["id"] for n in "ab")
+    put = lambda project, key, value, plugin="demo": client.put(
+        f"/api/plugins/{plugin}/values/{project}", json={"key": key, "value": value}
+    )
+    get = lambda project: client.get(f"/api/plugins/demo/values/{project}").json()
+    assert error(put(a, "k", "1")) == (404, "PLUGIN_NOT_FOUND")
+    client.post("/api/plugins", content=pack(manifest={**MANIFEST, "views": [{"id": "v", "label": "txt"}]}))
+    assert error(put("nope", "k", "1")) == (404, "PROJECT_NOT_FOUND")
+    for key, value in (("k", "1"), ("k", "2"), ("__proto__", "x"), ("gone", "y"), ("gone", "")):
+        assert put(a, key, value).status_code == 204
+    assert get(a) == {"k": "2", "__proto__": "x"} and get(b) == {}
+    assert error(put(a, "", "1")) == (422, "VALIDATION_FAILED")
+    client.delete("/api/plugins/demo")
+    client.post("/api/plugins", content=pack())
+    assert get(a)["k"] == "2"
+    client.delete(f"/api/projects/{a}")
+    assert error(client.get(f"/api/plugins/demo/values/{a}")) == (404, "PROJECT_NOT_FOUND")
+
+
+def test_a_view_needs_its_label(client):
+    data = pack(manifest={**MANIFEST, "views": [{"id": "v", "label": "missing"}]})
+    assert error(client.post("/api/plugins", content=data)) == (422, "PLUGIN_INVALID")

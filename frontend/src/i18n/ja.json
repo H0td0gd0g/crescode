@@ -153,7 +153,7 @@
     "version": "版 {{version}}",
     "remove": "「{{name}}」を削除",
     "removeTitle": "「{{name}}」を削除しますか？",
-    "removeBody": "設計図は変わりません。もう一度使うには、ファイルから追加します。",
+    "removeBody": "設計図と、プラグインに入力した内容は残ります。もう一度使うには、ファイルから追加します。",
     "installTitle": "「{{name}}」を追加しますか？",
     "updateTitle": "「{{name}}」を更新しますか？",
     "install": "追加",

@@ -3,7 +3,8 @@ import { ApiError } from '../lib/api';
 import { useStore } from '../store/design';
 import type { Plugin } from './types';
 
-type Kind = 'exports' | 'commands' | 'marks' | 'panel';
+type Kind = 'exports' | 'commands' | 'marks' | 'panel' | 'views';
+export type Values = Record<string, string>;
 
 let frame: Promise<Window> | undefined;
 let lastId = 0;
@@ -23,7 +24,7 @@ function hostWindow(): Promise<Window> {
 }
 
 /** The answer is whatever the plugin returned: check it before use. */
-export async function runPlugin(plugin: Plugin, kind: Kind, name?: string, target?: string): Promise<unknown> {
+export async function runPlugin(plugin: Plugin, kind: Kind, name?: string, target?: string, values: Values = {}): Promise<unknown> {
   const { project, design } = useStore.getState();
   const language = i18n.language === 'ja' ? 'ja' : 'en';
   const host = await hostWindow();
@@ -35,7 +36,7 @@ export async function runPlugin(plugin: Plugin, kind: Kind, name?: string, targe
       resolve(event.data.answer ?? { error: 'PLUGIN_FAILED' });
     };
     window.addEventListener('message', listen);
-    const input = { project: { name: project?.name ?? '' }, design, language };
+    const input = { project: { name: project?.name ?? '' }, design, language, values };
     const call = { kind, name, target, input, words: plugin.locales[language] };
     // The sandboxed page has no origin of its own to name here.
     host.postMessage({ id, code: plugin.code, call }, '*');

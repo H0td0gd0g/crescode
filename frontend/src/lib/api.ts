@@ -99,5 +99,8 @@ export const api = {
     install: (file: Blob) => request<Plugin>('/plugins', 'POST', file),
     setEnabled: (id: string, enabled: boolean) => request<Plugin>(`/plugins/${id}`, 'PATCH', { enabled }),
     remove: (id: string) => request<void>(`/plugins/${id}`, 'DELETE'),
+    values: (id: string, projectId: string) => request<Record<string, string>>(`/plugins/${id}/values/${projectId}`),
+    setValue: (id: string, projectId: string, key: string, value: string) =>
+      request<void>(`/plugins/${id}/values/${projectId}`, 'PUT', { key, value }, true),
   },
 };

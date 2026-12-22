@@ -13,6 +13,7 @@ export interface PluginFile {
     exports: Contribution[];
     commands: Contribution[];
     marks: Contribution[];
+    views: Contribution[];
     panel: boolean;
   };
   locales: Record<'ja' | 'en', Record<string, string>>;

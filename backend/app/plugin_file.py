@@ -32,6 +32,7 @@ class Manifest(Model):
     exports: list[Contribution] = Field(default=[], max_length=10)
     commands: list[Contribution] = Field(default=[], max_length=10)
     marks: list[Contribution] = Field(default=[], max_length=5)
+    views: list[Contribution] = Field(default=[], max_length=5)
     panel: bool = False
 
     @model_validator(mode="after")
@@ -90,7 +91,7 @@ def read_plugin(data: bytes) -> PluginFile:
 
     ja, en = plugin.locales["ja"], plugin.locales["en"]
     m = plugin.manifest
-    contributions = [*m.exports, *m.commands, *m.marks]
+    contributions = [*m.exports, *m.commands, *m.marks, *m.views]
     needed = {"name", "description", *(c.label for c in contributions)}
     if ja.keys() != en.keys() or not needed <= ja.keys():
         raise invalid()

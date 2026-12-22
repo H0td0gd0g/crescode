@@ -6,6 +6,7 @@ import { useStore } from '../store/design';
 import { checkExport, checkMarks, dateChanges } from './results';
 import { runPlugin } from './run';
 import type { Plugin } from './types';
+import { readValues } from './values';
 
 const HIDDEN = 'crescode.hiddenMarks';
 const MARKS_DELAY = 150;
@@ -61,8 +62,10 @@ export function toggleMark(key: string) {
 
 /** Downloads what the plugin made. Resolves to a message for the user, if it has one. */
 export async function runExport(plugin: Plugin, name: string): Promise<string | undefined> {
-  const projectName = useStore.getState().project?.name ?? '';
-  const { files, message } = checkExport(await runPlugin(plugin, 'exports', name));
+  const { project } = useStore.getState();
+  const projectName = project?.name ?? '';
+  const values = project && plugin.manifest.views.length ? await readValues(plugin.manifest.id, project.id) : {};
+  const { files, message } = checkExport(await runPlugin(plugin, 'exports', name, undefined, values));
   if (files.length === 1) downloadText(files[0].path.split('/').at(-1)!, files[0].content);
   if (files.length > 1) download(projectName, 'zip', zip(files));
   return message;

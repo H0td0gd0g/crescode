@@ -3,11 +3,13 @@ import sqlite3
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
+from pydantic import StringConstraints
 
 from ..db import get_db
 from ..errors import ApiError
 from ..plugin_file import MAX_ZIP, PluginFile, invalid, read_plugin
 from ..schemas import Model
+from . import projects
 
 router = APIRouter(prefix="/api/plugins")
 Db = Annotated[sqlite3.Connection, Depends(get_db)]
@@ -19,6 +21,11 @@ class Plugin(PluginFile):
 
 class Enabled(Model):
     enabled: bool
+
+
+class Value(Model):
+    key: Annotated[str, StringConstraints(min_length=1, max_length=200)]
+    value: Annotated[str, StringConstraints(max_length=2000)]
 
 
 async def uploaded(request: Request) -> PluginFile:
@@ -87,3 +94,34 @@ def set_enabled(plugin_id: str, body: Enabled, db: Db) -> Plugin:
 def remove_plugin(plugin_id: str, db: Db) -> None:
     if db.execute("DELETE FROM plugins WHERE id = ?", (plugin_id,)).rowcount == 0:
         raise ApiError(404, "PLUGIN_NOT_FOUND")
+
+
+@router.get("/{plugin_id}/values/{project_id}")
+def get_values(plugin_id: str, project_id: str, db: Db) -> dict[str, str]:
+    """What the user entered in the plugin's views, for one project."""
+    projects.find(db, project_id)
+    rows = db.execute(
+        "SELECT key, value FROM plugin_values WHERE plugin_id = ? AND project_id = ?",
+        (plugin_id, project_id),
+    )
+    return {r["key"]: r["value"] for r in rows}
+
+
+@router.put("/{plugin_id}/values/{project_id}", status_code=204)
+def set_value(plugin_id: str, project_id: str, body: Value, db: Db) -> None:
+    """Values outlive the plugin, so removing it by mistake loses nothing."""
+    db.execute("BEGIN IMMEDIATE")
+    find(db, plugin_id)
+    projects.find(db, project_id)
+    if body.value:
+        db.execute(
+            "INSERT INTO plugin_values (project_id, plugin_id, key, value) VALUES (?,?,?,?) "
+            "ON CONFLICT (project_id, plugin_id, key) DO UPDATE SET value = excluded.value",
+            (project_id, plugin_id, body.key, body.value),
+        )
+    else:
+        db.execute(
+            "DELETE FROM plugin_values WHERE project_id = ? AND plugin_id = ? AND key = ?",
+            (project_id, plugin_id, body.key),
+        )
+    db.execute("COMMIT")

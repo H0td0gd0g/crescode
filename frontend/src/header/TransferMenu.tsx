@@ -1,4 +1,4 @@
-import { Blocks, Ellipsis, FileBraces, FileOutput, FileText, Upload, WandSparkles } from 'lucide-react';
+import { Blocks, Ellipsis, FileBraces, FileOutput, FileText, List, Upload, WandSparkles } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { download } from '../lib/download';
@@ -8,6 +8,7 @@ import { toMarkdown } from '../lib/exportMarkdown';
 import { PluginsDialog } from '../plugins/PluginsDialog';
 import { runCommand, runExport, usePlugins } from '../plugins/store';
 import { pluginText, type Plugin } from '../plugins/types';
+import { ViewDialog } from '../plugins/ViewDialog';
 import { useStore } from '../store/design';
 import { IconButton } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
@@ -20,6 +21,7 @@ export function TransferMenu() {
   const [open, setOpen] = useState(false);
   const { choose, element } = useImport();
   const [managing, setManaging] = useState(false);
+  const [view, setView] = useState<{ plugin: Plugin; name: string } | null>(null);
   const [notice, setNotice] = useState<{ title: string; body: string } | null>(null);
   const plugins = usePlugins((s) => s.plugins).filter((p) => p.enabled);
   const close = useCallback(() => setOpen(false), []);
@@ -61,6 +63,7 @@ export function TransferMenu() {
       </span>
       {element}
       {managing && <PluginsDialog onClose={() => setManaging(false)} />}
+      {view && <ViewDialog {...view} onClose={() => setView(null)} />}
       {notice && (
         <Dialog notice title={notice.title} confirm={t('action.close')} onConfirm={async () => {}} onClose={() => setNotice(null)}>
           <p className="max-h-60 overflow-y-auto whitespace-pre-line text-sub [overflow-wrap:anywhere]">{notice.body}</p>
@@ -88,6 +91,20 @@ export function TransferMenu() {
             {t('transfer.importJson')}
           </MenuItem>
           <div className="my-1 border-t border-border" />
+          {plugins.flatMap((plugin) =>
+            plugin.manifest.views.map(({ id, label }) => (
+              <MenuItem
+                key={`${plugin.manifest.id}/${id}`}
+                icon={List}
+                onSelect={() => {
+                  close();
+                  setView({ plugin, name: id });
+                }}
+              >
+                {pluginText(plugin, label, i18n.language)}
+              </MenuItem>
+            )),
+          )}
           {plugins.flatMap((plugin) =>
             plugin.manifest.commands.map(({ id, label }) => (
               <MenuItem key={`${plugin.manifest.id}/${id}`} icon={WandSparkles} onSelect={() => void run(plugin, () => runCommand(plugin, id))}>

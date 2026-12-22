@@ -12,6 +12,20 @@ export interface PanelRow {
   value: string;
 }
 
+/** One line of a view. It opens to show its fields and rows. */
+export interface ViewItem {
+  id: string;
+  title: string;
+  note?: string;
+  /** What the user types is stored under `key` and comes back in `values`. */
+  fields: { key: string; label: string }[];
+  rows: PanelRow[];
+}
+export interface ViewResult {
+  items: ViewItem[];
+  message?: string;
+}
+
 const failed = () => new ApiError('PLUGIN_FAILED');
 const isText = (value: unknown, max: number): value is string =>
   typeof value === 'string' && value.length <= max;
@@ -48,6 +62,30 @@ export function checkRows(value: unknown): PanelRow[] {
     if (!isText(text, 5000) || (label !== undefined && !isText(label, 200))) throw failed();
     return { label, value: text };
   });
+}
+
+export function checkView(value: unknown): ViewResult {
+  const { items, message } = (value ?? {}) as Record<string, unknown>;
+  if (!Array.isArray(items) || items.length > 2000) throw failed();
+  if (message !== undefined && !isText(message, 5000)) throw failed();
+  const checked = items.map((item) => {
+    const { id, title, note, fields = [], rows = [] } = (item ?? {}) as Record<string, unknown>;
+    if (!isText(id, 200) || !isText(title, 200) || (note !== undefined && !isText(note, 2000))) throw failed();
+    if (!Array.isArray(fields) || fields.length > 10) throw failed();
+    return {
+      id,
+      title,
+      note,
+      fields: fields.map((field) => {
+        const { key, label } = (field ?? {}) as Record<string, unknown>;
+        if (!isText(key, 200) || key === '' || !isText(label, 200)) throw failed();
+        return { key, label };
+      }),
+      rows: checkRows(rows),
+    };
+  });
+  if (new Set(checked.map((i) => i.id)).size !== checked.length) throw failed();
+  return { items: checked, message };
 }
 
 /** Dates the functions a command changed. Moving a box is not a change to the function. */

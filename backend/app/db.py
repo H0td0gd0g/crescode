@@ -45,6 +45,13 @@ CREATE TABLE IF NOT EXISTS plugins (
   code TEXT NOT NULL,
   enabled INTEGER NOT NULL DEFAULT 1
 );
+CREATE TABLE IF NOT EXISTS plugin_values (
+  project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  plugin_id TEXT NOT NULL,
+  key TEXT NOT NULL,
+  value TEXT NOT NULL,
+  PRIMARY KEY (project_id, plugin_id, key)
+);
 CREATE TABLE IF NOT EXISTS auth (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   password_hash TEXT
