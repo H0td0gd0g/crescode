@@ -8,7 +8,8 @@ export function useShortcuts() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
-      if (target.closest('input, textarea, select, dialog')) return;
+      // Text fields have an undo of their own. Lists and checkboxes do not.
+      if (target.closest('input:not([type=checkbox]), textarea, dialog')) return;
       const { undo, redo, selection, view } = useStore.getState();
       if (view === 'home' || !isInside(useAuth.getState().state)) return; // the open design is out of sight
       const key = event.key.toLowerCase();
@@ -17,7 +18,7 @@ export function useShortcuts() {
         if (key === 'y' || event.shiftKey) redo();
         else undo();
       } else if ((key === 'delete' || key === 'backspace') && selection.size) {
-        if (target.closest('[data-panel]')) return;
+        if (target.closest('[data-panel], input, select')) return;
         event.preventDefault();
         remove(selection);
       }

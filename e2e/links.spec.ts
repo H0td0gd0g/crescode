@@ -58,6 +58,23 @@ test('the panel lists, follows, adds and removes connections', async ({ page }) 
   await expect(fn(page, 'hash_password')).toBeInViewport({ ratio: 1 });
 });
 
+test('undo and redo work right after choosing from a list, with either redo key', async ({ page }) => {
+  await openSample(page, 'Keys');
+  const arrows = page.locator('.react-flow__edge');
+  await fn(page, 'find_user').click();
+  await page.locator('[data-panel]').getByRole('combobox', { name: 'Add a function it calls' }).selectOption({ label: 'save_user' });
+  await page.locator('[data-panel]').getByRole('combobox', { name: 'Add a function it calls' }).focus();
+  await expect(arrows).toHaveCount(11);
+  for (const redo of ['Control+Shift+z', 'Control+y']) {
+    await page.keyboard.press('Control+z');
+    await expect(arrows).toHaveCount(10);
+    await page.keyboard.press(redo);
+    await expect(arrows).toHaveCount(11);
+  }
+  await page.keyboard.press('Delete'); // means nothing in a list
+  await expect(fn(page, 'find_user')).toBeVisible();
+});
+
 test('a hint explains how to connect until the first arrow', async ({ page }) => {
   const p = await openProject(page, page.request, 'Hint');
   const hint = page.getByText('To connect functions');

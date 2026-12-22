@@ -22,7 +22,7 @@ To remove the icon, run `scripts/desktop.sh uninstall`. Your designs are kept.
 | Note a library | Click a function and add it under "Libraries" on the right |
 | Rename | Double-click the name |
 | Delete | Select and press Delete, or right-click |
-| Undo / redo | Ctrl+Z / Ctrl+Shift+Z |
+| Undo / redo | Ctrl+Z / Ctrl+Shift+Z or Ctrl+Y |
 | List projects | Click the moon icon at the top left |
 
 Changes are saved automatically. Completion is the share of functions that are "Done". "On hold" counts as not done.
