@@ -1,3 +1,5 @@
+<img src="frontend/public/icon.svg" alt="" width="72">
+
 # mona
 
 ファイル、関数、呼び出し関係をマウスで描き、実装の進捗も同じ画面で管理する、個人用のWebアプリです。
@@ -20,6 +22,9 @@ http://localhost:8080 を開きます。初回のビルドだけ、部品の取�
 | ログを見る | `docker compose logs app` |
 
 `docker compose down -v` は**すべての設計図を消します**。
+
+ChromeやEdgeでは、アドレスバー右のインストールボタンから追加すると、アプリ一覧のアイコンから単独の
+ウィンドウで開けます（先に `docker compose up -d` で起動しておく必要があります）。
 
 ログイン機能はありません。`127.0.0.1` だけに公開しているので、ほかのPCからは開けません。
 

@@ -108,6 +108,7 @@ export function Header() {
   const { theme, toggle } = useTheme();
   return (
     <header className="flex h-12 shrink-0 items-center gap-4 border-b border-border bg-panel px-2">
+      <img src="/icon.svg" alt="" width={28} height={28} className="ml-1 -mr-2 shrink-0" />
       <ProjectMenu />
       <ViewSwitch />
       <TotalProgress />

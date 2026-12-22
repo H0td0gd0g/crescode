@@ -212,3 +212,21 @@ for (const [locale, scheme, title] of [
     await context.close();
   });
 }
+
+test('the icon and the install manifest are served', async ({ page, request }) => {
+  await openProject(page, request, 'Icon');
+  await expect(page.locator('header img')).toHaveJSProperty('complete', true);
+  expect(await page.locator('header img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  const manifest = await request.get('/manifest.webmanifest');
+  expect(manifest.headers()['content-type']).toContain('manifest+json');
+  const links = await page.locator('link[rel*=icon]').evaluateAll((l) => l.map((e) => e.getAttribute('href')!));
+  for (const path of [...links, ...(await manifest.json()).icons.map((i: { src: string }) => i.src)]) {
+    const response = await request.get(path);
+    expect(response.ok(), path).toBe(true);
+    expect(response.headers()['content-type'], path).toMatch(/^image\//);
+  }
+  // Chromium's own check: an empty list means the app can be installed.
+  const devtools = await page.context().newCDPSession(page);
+  const { installabilityErrors } = await devtools.send('Page.getInstallabilityErrors');
+  expect(installabilityErrors.filter((e) => e.errorId !== 'in-incognito')).toEqual([]);
+});

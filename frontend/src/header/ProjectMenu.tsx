@@ -90,7 +90,7 @@ export function ProjectMenu() {
       </button>
 
       {open === 'menu' && (
-        <Menu label={t('project.menu')} at={{ x: 8, y: 46 }} opener={opener.current} onClose={close} className="w-[360px]">
+        <Menu label={t('project.menu')} at={{ x: opener.current?.getBoundingClientRect().left ?? 8, y: 46 }} opener={opener.current} onClose={close} className="w-[360px]">
           <div className="max-h-[320px] overflow-y-auto">
             {projects.map((p) => (
               <button

@@ -19,8 +19,13 @@ function Loading() {
     return () => window.clearTimeout(timer);
   }, []);
   return (
-    <main role="status" className="flex flex-1 items-center justify-center text-sub">
-      {visible && t('app.loading')}
+    <main role="status" className="flex flex-1 flex-col items-center justify-center gap-3 text-sub">
+      {visible && (
+        <>
+          <img src="/icon.svg" alt="" width={48} height={48} />
+          {t('app.loading')}
+        </>
+      )}
     </main>
   );
 }
