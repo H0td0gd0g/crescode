@@ -41,6 +41,10 @@ class Project(Model):
     updated_at: str
 
 
+class ProjectSummary(Project):
+    counts: dict[Status, int]
+
+
 class FileItem(Model):
     id: UUID
     name: Name

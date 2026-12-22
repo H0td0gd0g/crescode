@@ -30,10 +30,12 @@ for (const theme of ['dark', 'light'] as const) {
       const clipped = () => page.evaluate(() =>
         [...document.querySelectorAll('header *, [role=toolbar] *, [role=menu] *, dialog *')]
           .filter((e) => e.children.length === 0 && e.textContent && (e as HTMLElement).offsetWidth)
+          // Very long names end in an ellipsis on purpose and keep the full text in a tooltip.
+          .filter((e) => !((e as HTMLElement).title && e.textContent!.length > 60))
           .filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')
           .map((e) => e.textContent));
       expect(await clipped()).toEqual([]);
-      await page.locator('header button').first().click();
+      await page.locator('header button[aria-haspopup=menu]').first().click();
       await shot('3-project-menu');
       expect(await clipped()).toEqual([]);
       await page.getByRole('menuitem').last().click();
@@ -118,7 +120,7 @@ test('drag, reparent, snap back, undo, redo, delete', async ({ page, request }) 
 
 test('projects: create, rename, switch, delete with confirmation', async ({ page, request }) => {
   await openProject(page, request, 'First-X');
-  const opener = page.locator('header button').first();
+  const opener = page.locator('header button[aria-haspopup=menu]').first();
   await opener.click();
   await page.getByRole('menuitem', { name: 'New project' }).click();
   await page.keyboard.type('Second-X');

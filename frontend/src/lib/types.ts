@@ -47,4 +47,8 @@ export interface Project {
   updatedAt: string;
 }
 
+export interface ProjectSummary extends Project {
+  counts: Record<Status, number>;
+}
+
 export const EMPTY_DESIGN: Design = { files: [], functions: [], calls: [] };

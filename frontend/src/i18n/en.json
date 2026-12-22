@@ -1,5 +1,6 @@
 {
   "app": {
+    "name": "mona",
     "loading": "Loading",
     "retry": "Retry",
     "reload": "Reload"
@@ -126,6 +127,14 @@
   "markdown": {
     "calls": "Calls",
     "calledBy": "Called by"
+  },
+  "home": {
+    "title": "Projects",
+    "open": "Show all projects",
+    "name": "Name",
+    "rename": "Rename “{{name}}”",
+    "delete": "Delete “{{name}}”",
+    "current": "Currently open"
   },
   "error": {
     "PROJECT_NOT_FOUND": "This project was deleted",

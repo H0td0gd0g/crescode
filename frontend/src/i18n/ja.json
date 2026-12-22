@@ -1,5 +1,6 @@
 {
   "app": {
+    "name": "mona",
     "loading": "読み込み中",
     "retry": "再試行",
     "reload": "再読み込み"
@@ -126,6 +127,14 @@
   "markdown": {
     "calls": "呼び出し先",
     "calledBy": "呼び出し元"
+  },
+  "home": {
+    "title": "プロジェクト",
+    "open": "プロジェクト一覧を開く",
+    "name": "名前",
+    "rename": "「{{name}}」の名前を変更",
+    "delete": "「{{name}}」を削除",
+    "current": "開いているプロジェクト"
   },
   "error": {
     "PROJECT_NOT_FOUND": "このプロジェクトは削除されています",

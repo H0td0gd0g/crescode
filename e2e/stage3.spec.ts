@@ -109,7 +109,7 @@ test('JSON exported in Japanese imports in English as the same design', async ({
 
   await importText(page, out.text);
   await expect.poll(() => page.evaluate(() => localStorage.getItem('mona.project'))).not.toBe(p.id);
-  await expect(page.locator('header button').first()).toContainText('認証: サービス');
+  await expect(page.locator('header button[aria-haspopup=menu]').first()).toContainText('認証: サービス');
   await expect(page.locator('.react-flow__edge')).toHaveCount(10);
   const again = await exportFile(page, 'Export and import', 'Export JSON');
   // Ids are new, so compare everything with ids replaced by order of appearance.

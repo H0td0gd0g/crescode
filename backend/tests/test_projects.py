@@ -113,3 +113,11 @@ def test_broken_imports_leave_nothing_behind(client):
         r = client.post("/api/projects/import", json={"name": "A", "design": design})
         assert r.status_code == 422 and code(r) == "VALIDATION_FAILED"
     assert client.get("/api/projects").json() == []
+
+
+def test_list_counts_functions_by_status_per_project(client):
+    full, empty = create(client, "Full"), create(client, "Empty")
+    save(client, full, make_design())
+    counts = {p["name"]: p["counts"] for p in client.get("/api/projects").json()}
+    assert counts["Full"] == {"todo": 1, "in_progress": 0, "done": 0, "on_hold": 1}
+    assert set(counts["Empty"].values()) == {0}

@@ -1,12 +1,13 @@
 import { Moon, Sun, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { setLanguage, type Language } from '../i18n';
-import { percentText, progress } from '../lib/progress';
+import { progress } from '../lib/progress';
 import { flush, needsReload } from '../store/autosave';
 import { useStore } from '../store/design';
-import { start } from '../store/projects';
+import { showHome, start } from '../store/projects';
 import { useTheme } from '../store/theme';
 import { Button, Icon, IconButton } from '../ui/Button';
+import { ProgressBar } from '../ui/ProgressBar';
 import { ProjectMenu } from './ProjectMenu';
 import { TransferMenu } from './TransferMenu';
 
@@ -65,17 +66,10 @@ function TotalProgress() {
   const ready = useStore((s) => s.phase.kind === 'ready');
   const functions = useStore((s) => s.design.functions);
   if (!ready) return null;
-  const total = progress(functions);
   return (
     <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
       <span className="text-xs text-sub">{t('progress.label')}</span>
-      <span aria-hidden className="h-1 w-24 bg-border">
-        <span className="block h-full bg-done" style={{ width: `${total.percent ?? 0}%` }} />
-      </span>
-      <span className="font-mono text-xs">
-        {total.done}/{total.total}
-      </span>
-      <span className="w-9 text-right font-mono text-xs">{percentText(total)}</span>
+      <ProgressBar value={progress(functions)} />
     </div>
   );
 }
@@ -106,15 +100,33 @@ function LanguageSwitch() {
 export function Header() {
   const { t } = useTranslation();
   const { theme, toggle } = useTheme();
+  const home = useStore((s) => s.view === 'home');
+  const ready = useStore((s) => s.phase.kind === 'ready');
   return (
     <header className="flex h-12 shrink-0 items-center gap-4 border-b border-border bg-panel px-2">
-      <img src="/icon.svg" alt="" width={28} height={28} className="ml-1 -mr-2 shrink-0" />
-      <ProjectMenu />
-      <ViewSwitch />
-      <TotalProgress />
+      <button
+        type="button"
+        aria-label={t('home.open')}
+        data-tip={home ? undefined : t('home.open')}
+        aria-current={home ? 'page' : undefined}
+        disabled={!ready}
+        onClick={() => void showHome()}
+        className="-mr-3 flex size-9 shrink-0 items-center justify-center rounded-sm transition-colors enabled:hover:bg-hover"
+      >
+        <img src="/icon.svg" alt="" width={28} height={28} />
+      </button>
+      {home ? (
+        <span className="px-2 text-xl font-light">{t('app.name')}</span>
+      ) : (
+        <>
+          <ProjectMenu />
+          <ViewSwitch />
+          <TotalProgress />
+        </>
+      )}
       <div className="ml-auto flex shrink-0 items-center gap-3">
         <SaveStatus />
-        <TransferMenu />
+        {!home && <TransferMenu />}
         <LanguageSwitch />
         <IconButton
           icon={theme === 'dark' ? Sun : Moon}

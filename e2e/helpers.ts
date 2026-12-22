@@ -124,7 +124,9 @@ export const audit = (page: Page) => page.evaluate(() => {
     const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
     if (!own || !e.offsetWidth || e.closest(':disabled')) continue;
     const style = getComputedStyle(e);
-    if (style.display !== 'inline' && e.scrollWidth > e.clientWidth + 1) problems.push(`clipped: ${e.textContent}`);
+    // Very long names end in an ellipsis on purpose and keep the full text in a tooltip.
+    const shortened = e.title !== '' && e.textContent!.length > 60;
+    if (!shortened && style.display !== 'inline' && e.scrollWidth > e.clientWidth + 1) problems.push(`clipped: ${e.textContent}`);
     let back: HTMLElement | null = e;
     while (back && (parse(getComputedStyle(back).backgroundColor)[3] ?? 1) === 0) back = back.parentElement;
     const [a, b] = [parse(style.color), parse(getComputedStyle(back ?? document.body).backgroundColor)]

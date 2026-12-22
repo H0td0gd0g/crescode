@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Canvas } from './canvas/Canvas';
 import { Header } from './header/Header';
 import { Panel } from './panel/Panel';
+import { Home } from './home/Home';
 import { ListView } from './list/ListView';
 import { useStore } from './store/design';
 import { start } from './store/projects';
@@ -38,14 +39,15 @@ export function App() {
   const projectId = useStore((s) => s.project?.id);
   useShortcuts();
   useEffect(() => {
-    if (name) document.title = name;
-  }, [name]);
+    if (name) document.title = view === 'home' ? t('app.name') : name;
+  }, [name, view, t]);
 
   return (
     <div className="flex h-full flex-col">
       <Header />
       {phase.kind === 'loading' && <Loading />}
-      {phase.kind === 'ready' && (
+      {phase.kind === 'ready' && view === 'home' && <Home />}
+      {phase.kind === 'ready' && view !== 'home' && (
         <div className="flex min-h-0 flex-1">
           {view === 'canvas' ? <Canvas /> : <ListView key={projectId} />}
           <Panel />

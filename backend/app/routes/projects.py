@@ -1,14 +1,23 @@
 import json
 import sqlite3
 from datetime import datetime, timezone
-from typing import Annotated
+from typing import Annotated, get_args
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends
 
 from ..db import get_db
 from ..errors import ApiError
-from ..schemas import Design, ImportProject, Project, ProjectName, ProjectWithDesign, SaveDesign
+from ..schemas import (
+    Design,
+    ImportProject,
+    Project,
+    ProjectName,
+    ProjectSummary,
+    ProjectWithDesign,
+    SaveDesign,
+    Status,
+)
 
 router = APIRouter(prefix="/api/projects")
 Db = Annotated[sqlite3.Connection, Depends(get_db)]
@@ -81,9 +90,19 @@ def write_design(db: sqlite3.Connection, project_id: str, design: Design) -> Non
 
 
 @router.get("")
-def list_projects(db: Db) -> list[Project]:
-    rows = db.execute("SELECT * FROM projects ORDER BY updated_at DESC")
-    return [Project(**dict(r)) for r in rows]
+def list_projects(db: Db) -> list[ProjectSummary]:
+    db.execute("BEGIN")  # one snapshot, so projects and counts always match
+    counts: dict[str, dict[str, int]] = {}
+    for row in db.execute(
+        "SELECT files.project_id, f.status, count(*) AS n FROM functions f "
+        "JOIN files ON files.id = f.file_id GROUP BY files.project_id, f.status"
+    ):
+        counts.setdefault(row["project_id"], {})[row["status"]] = row["n"]
+    empty = dict.fromkeys(get_args(Status), 0)
+    return [
+        ProjectSummary(**dict(r), counts=empty | counts.get(r["id"], {}))
+        for r in db.execute("SELECT * FROM projects ORDER BY updated_at DESC")
+    ]
 
 
 def insert_project(db: sqlite3.Connection, name: str) -> Project:

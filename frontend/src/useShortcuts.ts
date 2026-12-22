@@ -8,7 +8,8 @@ export function useShortcuts() {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
       if (target.closest('input, textarea, select, dialog')) return;
-      const { undo, redo, selection } = useStore.getState();
+      const { undo, redo, selection, view } = useStore.getState();
+      if (view === 'home') return; // the open design is out of sight
       const key = event.key.toLowerCase();
       if ((event.ctrlKey || event.metaKey) && (key === 'z' || key === 'y')) {
         event.preventDefault();

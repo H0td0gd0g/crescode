@@ -21,7 +21,7 @@ export function markSaved(design: Design) {
 function keepRevision(project: Project) {
   useStore.setState((s) => ({
     project: s.project?.id === project.id ? { ...project, name: s.project.name } : s.project,
-    projects: s.projects.map((p) => (p.id === project.id ? { ...project, name: p.name } : p)),
+    projects: s.projects.map((p) => (p.id === project.id ? { ...p, ...project, name: p.name } : p)),
   }));
 }
 

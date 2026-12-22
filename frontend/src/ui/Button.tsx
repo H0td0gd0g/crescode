@@ -26,15 +26,17 @@ export function Button({ variant = 'plain', icon, className = '', children, ...r
 type IconButtonProps = Omit<ComponentProps<'button'>, 'aria-label'> & {
   icon: LucideIcon;
   label: string;
+  /** Shorter tooltip, when the label has to name its target. */
+  tip?: string;
   tipEnd?: boolean;
 };
 
-export function IconButton({ icon, label, tipEnd, className = '', ...rest }: IconButtonProps) {
+export function IconButton({ icon, label, tip = label, tipEnd, className = '', ...rest }: IconButtonProps) {
   return (
     <button
       type="button"
       aria-label={label}
-      data-tip={label}
+      data-tip={tip}
       data-tip-end={tipEnd || undefined}
       className={`${base} w-7 !px-0 enabled:hover:bg-hover ${className}`}
       {...rest}

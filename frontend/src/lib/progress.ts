@@ -9,8 +9,12 @@ export interface Progress {
 
 /** On-hold functions count as unfinished. Shows 100% only when everything is done. */
 export function progress(functions: FunctionItem[]): Progress {
-  const total = functions.length;
-  const done = functions.filter((f) => f.status === 'done').length;
+  return progressOf(countByStatus(functions));
+}
+
+export function progressOf(counts: Record<Status, number>): Progress {
+  const total = STATUSES.reduce((sum, status) => sum + counts[status], 0);
+  const { done } = counts;
   if (total === 0) return { done, total, percent: null };
   const percent = Math.round((done / total) * 100);
   return { done, total, percent: done < total ? Math.min(99, percent) : 100 };

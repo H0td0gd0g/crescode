@@ -20,8 +20,8 @@ test('nothing is empty or left untranslated', () => {
     const other = jaMap.get(key)!;
     expect(text.trim() && other.trim(), key).toBeTruthy();
     expect(placeholders(other), key).toEqual(placeholders(text));
-    // The language names are the same in both languages by design.
-    if (!key.startsWith('language.') || key === 'language.label') {
+    // The app's name and the language names are the same in both languages by design.
+    if (!['app.name', 'language.ja', 'language.en'].includes(key)) {
       expect(other, key).not.toBe(text);
       expect(text, key).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
     }

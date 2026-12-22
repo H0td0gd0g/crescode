@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { ErrorCode } from '../lib/api';
-import { EMPTY_DESIGN, type Design, type FileItem, type FunctionItem, type Project } from '../lib/types';
+import { EMPTY_DESIGN, type Design, type FileItem, type FunctionItem, type Project, type ProjectSummary } from '../lib/types';
 import * as history from './history';
 
 export type SaveState = { kind: 'saved' | 'saving' } | { kind: 'failed'; code: ErrorCode };
@@ -8,7 +8,7 @@ export type Phase = { kind: 'loading' | 'ready' } | { kind: 'failed'; code: Erro
 
 interface State {
   phase: Phase;
-  projects: Project[];
+  projects: ProjectSummary[];
   project: Project | null;
   design: Design;
   past: Design[];
@@ -19,7 +19,7 @@ interface State {
   /** Just created: naming it belongs to the same undo step. */
   fresh: string | null;
   save: SaveState;
-  view: 'canvas' | 'list';
+  view: 'home' | 'canvas' | 'list';
   /** Whether the details panel may show. It still needs a single selected item. */
   panel: boolean;
   /** Names the field being typed in, so one burst of typing is one undo step. */

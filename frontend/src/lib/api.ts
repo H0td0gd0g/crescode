@@ -1,4 +1,4 @@
-import type { Design, Project } from './types';
+import type { Design, Project, ProjectSummary } from './types';
 
 const CODES = [
   'PROJECT_NOT_FOUND',
@@ -46,7 +46,7 @@ async function request<T>(path: string, method = 'GET', body?: unknown, keepaliv
 }
 
 export const api = {
-  list: () => request<Project[]>(''),
+  list: () => request<ProjectSummary[]>(''),
   get: (id: string) => request<{ project: Project; design: Design }>(`/${id}`),
   create: (name: string) => request<Project>('', 'POST', { name }),
   rename: (id: string, name: string) => request<Project>(`/${id}`, 'PATCH', { name }),
