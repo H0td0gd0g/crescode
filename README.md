@@ -2,40 +2,42 @@
 
 <h1 align="center">Crescode</h1>
 
-<p align="center">プログラムの設計図をマウスで描いて、どこまでできたかを見るアプリです。<br>自分のPCの中だけで動きます。</p>
+<p align="center">Draw program designs with the mouse and see how far along they are.<br>It runs entirely on your own computer.</p>
 
-![ファイルの箱の中に関数が並び、矢印でつながっている画面](docs/images/overview.png)
+<p align="center"><a href="README.ja.md">日本語</a></p>
 
-**どの関数がどこにつながるか、ひと目でわかる**
+![Functions inside file boxes, connected by arrows](docs/images/en/overview.png)
 
-![loginを選び、つながっている関数と矢印が強調された画面](docs/images/connections.png)
+**See at a glance what each function connects to**
+
+![The login function is selected, and the arrows and functions connected to it stand out](docs/images/en/connections.png)
 
 <table>
 <tr>
-<td align="center"><img src="docs/images/connect.png" alt="関数から別の関数へ矢印を引いているところ"><br>線を引いてつなぐ</td>
-<td align="center"><img src="docs/images/status.png" alt="未着手、作業中、完了、保留から状態を選ぶメニュー"><br>進み具合を付ける</td>
-<td align="center"><img src="docs/images/library.png" alt="関数が使うライブラリの一覧"><br>使うライブラリを見る</td>
+<td align="center"><img src="docs/images/en/connect.png" alt="Drawing an arrow from one function to another"><br>Draw lines to connect</td>
+<td align="center"><img src="docs/images/en/status.png" alt="A menu with the statuses To do, In progress, Done and On hold"><br>Track progress</td>
+<td align="center"><img src="docs/images/en/library.png" alt="A list of the libraries a function uses"><br>See the libraries used</td>
 </tr>
 </table>
 
-## 始める
+## Get started
 
-Docker（Compose v2）が必要です。
+You need Docker with Compose v2.
 
 ```sh
 docker compose up -d --build
 ```
 
-http://localhost:8080 を開きます。
+Then open http://localhost:8080.
 
-Linuxでは、クリックで起動し、閉じると止まるアイコンも作れます。
+On Linux, you can also add an icon that starts Crescode with a click and stops it when you close the window.
 
 ```sh
 scripts/desktop.sh install
 ```
 
-操作方法、パスワード、プラグイン、バックアップ、開発については[手引き](docs/guide.md)にあります。
+The [guide](docs/guide.md) covers controls, passwords, plugins, backups and development.
 
-## ライセンス
+## License
 
-Copyright 2026 H0td0gd0g。[Apache License 2.0](LICENSE) で公開しています。同梱フォントは SIL Open Font License 1.1 です。
+Copyright 2026 H0td0gd0g. Released under the [Apache License 2.0](LICENSE). The bundled fonts are under the SIL Open Font License 1.1.

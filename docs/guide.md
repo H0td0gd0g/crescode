@@ -1,73 +1,73 @@
-# Crescodeの手引き
+# Crescode guide
 
-[READMEに戻る](../README.md)
+[Back to the README](../README.md) / [日本語](guide.ja.md)
 
-## 起動と停止
+## Start and stop
 
-ポートは `CRESCODE_PORT=9000 docker compose up -d` で変えられます。開けるのはこのPCからだけです。
-止めるときは `docker compose down` です。`-v` を付けると**すべての設計図が消えます**。
+To use another port, run `CRESCODE_PORT=9000 docker compose up -d`. Crescode can only be opened from this computer.
+To stop it, run `docker compose down`. Adding `-v` **deletes every design**.
 
-デスクトップのアイコンにはGoogle ChromeかChromiumが必要です。Crescodeを更新したら `scripts/desktop.sh install` をもう一度実行します。
-アイコンを消すには `scripts/desktop.sh uninstall` です。設計図は残ります。
+The desktop icon needs Google Chrome or Chromium. After updating Crescode, run `scripts/desktop.sh install` again.
+To remove the icon, run `scripts/desktop.sh uninstall`. Your designs are kept.
 
-## 操作
+## Controls
 
-| したいこと | 操作 |
+| To do this | Do this |
 |---|---|
-| ファイルを追加 | 空白をダブルクリック |
-| 関数を追加 | ファイルの「+」 |
-| 矢印を引く | 関数の右の○から、呼び出す関数までドラッグ |
-| つながりを見る | 関数を押す |
-| 状態を変える | 関数の左のアイコンを押す |
-| 使うライブラリを書く | 関数を押し、右の「ライブラリ」に追加 |
-| 名前を変える | 名前をダブルクリック |
-| 削除 | 選択してDelete、または右クリック |
-| 元に戻す / やり直す | Ctrl+Z / Ctrl+Shift+Z |
-| プロジェクト一覧 | 左上の月のアイコン |
+| Add a file | Double-click an empty spot |
+| Add a function | Click "+" on the file |
+| Draw an arrow | Drag from the circle on the right of a function to the function it calls |
+| See connections | Click a function |
+| Change a status | Click the icon on the left of the function |
+| Note a library | Click a function and add it under "Libraries" on the right |
+| Rename | Double-click the name |
+| Delete | Select and press Delete, or right-click |
+| Undo / redo | Ctrl+Z / Ctrl+Shift+Z |
+| List projects | Click the moon icon at the top left |
 
-変更は自動で保存されます。完了率は「完了」の関数の割合で、「保留」は未完了に数えます。
+Changes are saved automatically. Completion is the share of functions that are "Done". "On hold" counts as not done.
 
-## パスワード
+## Password
 
-初めて開くと、パスワードを使うかどうかを選べます。「はい」なら次からログインが必要になり、「いいえ」ならそのまま使えます。
-右上の鍵のアイコンから、あとでいつでも切り替えられます。変更とログアウトもここです。
+The first time you open Crescode, you choose whether to use a password. With "Yes", you log in from then on. With "No", you can start right away.
+You can switch at any time with the lock icon at the top right, which is also where you change the password or log out.
 
-パスワードはbcrypt（Blowfishをもとにした方式）でハッシュ化して保存し、元の文字は残しません。
-設計図そのものは暗号化しないため、このPCのDockerを操作できる人は、パスワードなしでも読めます。
+The password is stored only as a bcrypt hash (based on Blowfish), never as plain text.
+Designs themselves are not encrypted, so anyone who can control Docker on this computer can read them without the password.
 
-忘れたときは次のコマンドで消し、新しく設定します。設計図は残ります。
+If you forget the password, remove it with this command and set a new one. Your designs are kept.
 
 ```sh
 docker compose exec app python -m app.auth reset
 ```
 
-## プラグイン
+## Plugins
 
-必要な機能だけを後から足せます。右上の「…」→「プラグイン」→「ファイルから追加」で、ZIPファイルを選びます。
+Add only the features you need. Click "…" at the top right, then "Plugins" and "Add from file", and choose a ZIP file.
 
-| プラグイン | できること |
+| Plugin | What it does |
 |---|---|
-| `skeleton-python` | 設計図から、空の関数が入ったPythonファイルを作る |
-| `next-functions` | 呼び出し先がすべて完了していて、今すぐ着手できる関数を示す |
+| `skeleton-python` | Creates Python files with empty functions from the design |
+| `next-functions` | Shows functions you can start now because everything they call is done |
 
-ZIPは次のコマンドで `plugins/dist` にできます（Python 3が必要）。
+This command creates the ZIP files in `plugins/dist` (needs Python 3).
 
 ```sh
 scripts/pack-plugins.py
 ```
 
-プラグインは隔離して動かすため、通信はできず、渡された設計図しか読めません。
-設計図を変更するプラグインは、追加するときにそう表示されます。
+Plugins run in isolation. They cannot use the network and can read only the design they are given.
+If a plugin can change designs, Crescode says so when you add it.
 
-## バックアップ
+## Backup
 
-プロジェクト単位なら、右上の「…」からJSONで書き出せます。全体は次のコマンドです。
+To export one project as JSON, use "…" at the top right. To back up everything, run:
 
 ```sh
 docker compose exec -T app python -m app.backup dump > crescode-backup.db
 ```
 
-復元すると、**今のデータはバックアップの内容に置き換わります**。パスワードもバックアップしたときのものに戻ります。
+Restoring **replaces all current data with the backup**. The password also goes back to the one in the backup.
 
 ```sh
 docker compose down
@@ -75,13 +75,13 @@ docker compose run --rm -T app python -m app.backup restore < crescode-backup.db
 docker compose up -d
 ```
 
-## 開発
+## Development
 
-React、React Flow、FastAPI、SQLiteで作っています。テストは次のコマンドで実行します。
-普段のデータには触れません（Node.js 20以上、Python 3、Chromiumが必要）。
+Crescode is built with React, React Flow, FastAPI and SQLite. Run the tests with the command below.
+They never touch your own data (needs Node.js 20 or later, Python 3 and Chromium).
 
 ```sh
 scripts/test.sh
 ```
 
-文言は `frontend/src/i18n` の `ja.json` と `en.json`、色は `frontend/src/styles/tokens.css` にまとめています。
+Texts are in `ja.json` and `en.json` under `frontend/src/i18n`, and colors are in `frontend/src/styles/tokens.css`.
