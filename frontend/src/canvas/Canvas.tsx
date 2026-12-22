@@ -12,6 +12,7 @@ import {
 import { FilePlus2, Pencil, SquareFunction, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { findChain } from '../lib/chain';
 import { fileRect, FN_HEIGHT, FN_WIDTH, FILE_WIDTH, minFileSize } from '../lib/geometry';
 import { dropFile, move, updateFunction } from '../lib/operations';
 import { progress } from '../lib/progress';
@@ -97,17 +98,13 @@ function CanvasView() {
   }, [design, selection, t]);
   useLayoutEffect(sync, [sync]);
 
-  // Selecting or pointing at a function or an arrow brings out what is connected to it.
-  const active = useMemo(() => {
-    const touching = (ids: Set<string>) =>
-      design.calls.filter((c) => ids.has(c.id) || ids.has(c.sourceId) || ids.has(c.targetId));
-    const chosen = touching(selection);
-    return chosen.length || !hovered ? chosen : touching(new Set([hovered]));
-  }, [design, selection, hovered]);
-  const linked = useMemo(() => new Set(active.flatMap((c) => [c.sourceId, c.targetId])), [active]);
+  // Selecting or pointing at a function or an arrow brings out everything connected to it, however far.
+  const chain = useMemo(() => {
+    const chosen = findChain(design.calls, selection);
+    return chosen.direct.size || !hovered ? chosen : findChain(design.calls, new Set([hovered]));
+  }, [design.calls, selection, hovered]);
 
   const edges = useMemo(() => {
-    const activeIds = new Set(active.map((c) => c.id));
     const functions = new Map(design.functions.map((f) => [f.id, f]));
     const frames = design.files.map((f) => ({ id: f.id, ...fileRect(f, design) }));
     const pairs = new Set(design.calls.map((c) => c.sourceId + c.targetId));
@@ -130,12 +127,11 @@ function CanvasView() {
           shift: mutual ? (c.sourceId < c.targetId ? 6 : -6) : 0,
           lane: index % 5,
           obstacles: frames.filter((f) => f.id !== source.fileId && f.id !== target.fileId),
-          active: activeIds.has(c.id),
-          dimmed: activeIds.size > 0 && !activeIds.has(c.id),
+          strength: chain.direct.has(c.id) ? 'direct' : chain.further.has(c.id) ? 'further' : chain.direct.size ? 'dimmed' : undefined,
         },
       };
     });
-  }, [design, selection, active, t]);
+  }, [design, selection, chain, t]);
 
   const onSelect = (changes: { id: string; selected: boolean }[]) => {
     if (changes.length === 0) return;
@@ -316,7 +312,7 @@ function CanvasView() {
       >
         <ArrowMarkers />
         <BoxMenuContext value={openBoxMenu}>
-        <LinkedContext value={linked}>
+        <LinkedContext value={chain.functions}>
         <ReactFlow<CanvasNode, CallEdgeType>
           aria-label={t('canvas.label')}
           ariaLabelConfig={aria}

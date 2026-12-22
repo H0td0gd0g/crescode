@@ -143,10 +143,14 @@ button:not(:disabled) {
 .react-flow__edge .dimmed-call {
   opacity: 0.25;
 }
-.react-flow__edge .active-call {
-  stroke-width: 2;
+.react-flow__edge .direct-call {
+  stroke-width: 2.5;
 }
-.react-flow__edge .active-call,
+.react-flow__edge .further-call {
+  stroke-width: 1.25;
+}
+.react-flow__edge .direct-call,
+.react-flow__edge .further-call,
 .react-flow__edge:hover .react-flow__edge-path {
   stroke: var(--accent);
 }

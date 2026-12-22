@@ -18,6 +18,26 @@ for (const theme of ['dark', 'light'] as const) {
   }
 }
 
+test('a function brings out everything it leads to and everything that leads to it', async ({ page }) => {
+  await openSample(page, 'Chain');
+  const linked = async () => (await page.locator('[data-linked]').allInnerTexts()).map((s) => s.trim()).sort();
+  await fn(page, 'login').click();
+  await expect.poll(linked).toEqual(['compare_hash', 'find_user', 'hash_password', 'login', 'save_user', 'sign_token', 'touch_last_login']);
+  await expect(page.locator('.direct-call')).toHaveCount(4);
+  await expect(page.locator('.further-call')).toHaveCount(2); // touch_last_login > save_user > hash_password
+  await expect(page.locator('.dimmed-call')).toHaveCount(4);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'shots/links-chain.png' });
+
+  // From the far end, only the way back: not the other functions that login calls.
+  await fn(page, 'hash_password').click();
+  await expect.poll(linked).toEqual(['hash_password', 'login', 'save_user', 'touch_last_login']);
+  await page.keyboard.press('Escape');
+  await page.locator('.react-flow__pane').click({ position: { x: 20, y: 700 } });
+  await page.locator('.react-flow__pane').hover({ position: { x: 20, y: 720 } });
+  await expect(page.locator('[data-linked], .dimmed-call')).toHaveCount(0);
+});
+
 test('the panel lists, follows, adds and removes connections', async ({ page }) => {
   const p = await openSample(page, 'Links');
   const panel = page.locator('[data-panel]');

@@ -14,7 +14,7 @@ export const BoxMenuContext = createContext<(kind: 'status' | 'libraries', id: s
 /** Rows that were added but left blank do not count. */
 export const libraries = (fn: FunctionItem) => fn.apis.filter((api) => api.name.trim());
 
-/** Functions at the other end of the highlighted arrows. */
+/** Functions along the highlighted arrows. Empty when nothing is highlighted. */
 export const LinkedContext = createContext<ReadonlySet<string>>(new Set());
 
 export type FunctionNodeType = Node<{ fn: FunctionItem }, 'function'>;
@@ -23,13 +23,15 @@ export function FunctionNode({ id, data, selected }: NodeProps<FunctionNodeType>
   const { t } = useTranslation();
   const openMenu = useContext(BoxMenuContext);
   const marked = useIsMarked(id);
-  const linked = useContext(LinkedContext).has(id);
+  const chain = useContext(LinkedContext);
+  const linked = chain.has(id);
+  const unrelated = chain.size > 0 && !linked && !selected;
   const status = t(`status.${data.fn.status}`);
   return (
     <div
       data-marked={marked || undefined}
       data-linked={linked || undefined}
-      className={`function-box flex h-full items-center gap-1 rounded-sm border bg-panel pr-3 pl-2.5 transition-colors ${selected ? 'border-accent outline outline-accent' : linked ? 'border-accent' : marked ? 'border-text' : 'border-border'}`}
+      className={`function-box flex h-full items-center gap-1 rounded-sm border bg-panel pr-3 pl-2.5 transition-colors ${selected ? 'border-accent outline outline-accent' : linked ? 'border-accent' : marked ? 'border-text' : 'border-border'} ${unrelated ? 'text-sub' : ''}`}
     >
       <Handle type="target" position={Position.Left} className="port" aria-label={t('canvas.portIn')} title={t('canvas.portIn')} />
       <button

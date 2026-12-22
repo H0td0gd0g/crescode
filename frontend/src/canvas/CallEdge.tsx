@@ -3,7 +3,7 @@ import { callPath, type Rect } from '../lib/callPath';
 import { FN_HEIGHT, FN_WIDTH } from '../lib/geometry';
 
 export type CallEdgeType = Edge<
-  { shift: number; lane: number; obstacles: Rect[]; active: boolean; dimmed: boolean },
+  { shift: number; lane: number; obstacles: Rect[]; strength?: 'direct' | 'further' | 'dimmed' },
   'call'
 >;
 
@@ -11,6 +11,7 @@ export function CallEdge({ id, source, target, selected, data }: EdgeProps<CallE
   const from = useInternalNode(source);
   const to = useInternalNode(target);
   if (!from || !to || !data) return null;
+  const lit = data.strength === 'direct' || data.strength === 'further';
   const rect = (node: typeof from) => ({
     ...node.internals.positionAbsolute,
     width: FN_WIDTH,
@@ -20,8 +21,8 @@ export function CallEdge({ id, source, target, selected, data }: EdgeProps<CallE
     <BaseEdge
       id={id}
       path={callPath(rect(from), rect(to), { self: source === target, ...data })}
-      markerEnd={`url(#${selected || data.active ? 'arrow-selected' : 'arrow'})`}
-      className={data.active ? 'active-call' : data.dimmed ? 'dimmed-call' : undefined}
+      markerEnd={`url(#${selected || lit ? 'arrow-selected' : 'arrow'})`}
+      className={data.strength && `${data.strength}-call`}
       interactionWidth={16}
     />
   );
