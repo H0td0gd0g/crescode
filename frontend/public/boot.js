@@ -21,9 +21,7 @@
     // Storage can be blocked; the defaults below then apply.
   }
   var root = document.documentElement;
-  root.dataset.theme =
-    saved('crescode.theme', ['dark', 'light']) ||
-    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  root.dataset.theme = saved('crescode.theme', ['dark', 'light']) || 'light';
   root.lang =
     saved('crescode.lang', ['ja', 'en']) || (/^ja\b/i.test(navigator.language || '') ? 'ja' : 'en');
 })();

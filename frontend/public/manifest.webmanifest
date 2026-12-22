@@ -3,7 +3,7 @@
   "short_name": "Crescode",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#05051a",
+  "background_color": "#f6f7fc",
   "theme_color": "#1a1745",
   "icons": [
     { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" },

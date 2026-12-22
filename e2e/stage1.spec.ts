@@ -182,7 +182,7 @@ for (const [locale, scheme, title] of [
   ['ja-JP', 'light', 'ファイルを追加'],
   ['fr-FR', 'dark', 'Add file'],
 ] as const) {
-  test(`first visit follows ${locale} and ${scheme}; choices survive reload without a flash`, async ({ browser }) => {
+  test(`first visit follows ${locale} and is light on a ${scheme} system; choices survive reload without a flash`, async ({ browser }) => {
     const context = await browser.newContext({ locale, colorScheme: scheme });
     const page = await context.newPage();
     // Records theme and language at every animation frame from the very first one.
@@ -198,12 +198,12 @@ for (const [locale, scheme, title] of [
     await page.goto('/');
     await expect(page.getByRole('toolbar').getByRole('button', { name: title })).toBeVisible();
     const html = page.locator('html');
-    await expect(html).toHaveAttribute('data-theme', scheme);
+    await expect(html).toHaveAttribute('data-theme', 'light');
     await expect(html).toHaveAttribute('lang', locale === 'ja-JP' ? 'ja' : 'en');
 
     await page.getByRole('button', { name: locale === 'ja-JP' ? 'EN' : '日本語', exact: true }).click();
     await page.getByRole('button', { name: /^(Switch to|ライトテーマ|ダークテーマ)/ }).click();
-    const theme = scheme === 'dark' ? 'light' : 'dark';
+    const theme = 'dark';
     const lang = locale === 'ja-JP' ? 'en' : 'ja';
     await expect(html).toHaveAttribute('lang', lang);
     await page.reload();
