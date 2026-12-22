@@ -213,5 +213,12 @@
     "TOO_MANY_ATTEMPTS": "Too many wrong passwords. Wait about 30 seconds and try again",
     "PASSWORD_ALREADY_SET": "A password is already set. Reload the page",
     "PASSWORD_NOT_SET": "No password is set. Reload the page"
+  },
+  "libraries": {
+    "title": "Libraries",
+    "version": "Version",
+    "unset": "Not set",
+    "usedBy": "Used by",
+    "none": "No libraries yet. Click a function and add them under \"Libraries\" on the right."
   }
 }

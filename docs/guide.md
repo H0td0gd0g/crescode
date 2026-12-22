@@ -19,7 +19,8 @@ To remove the icon, run `scripts/desktop.sh uninstall`. Your designs are kept.
 | Draw an arrow | Drag from the circle on the right of a function to the function it calls |
 | See connections | Click a function |
 | Change a status | Click the icon on the left of the function |
-| Note a library | Click a function and add it under "Libraries" on the right |
+| Note a library and its version | Click a function and add them under "Libraries" on the right |
+| List all libraries, or export them as JSON | "Libraries" above the canvas |
 | Rename | Double-click the name |
 | Delete | Select and press Delete, or right-click |
 | Undo / redo | Ctrl+Z / Ctrl+Shift+Z or Ctrl+Y |

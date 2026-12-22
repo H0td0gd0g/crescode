@@ -13,7 +13,7 @@ def make_design():
             "id": id, "fileId": file, "name": name, "status": status, "x": 12, "y": 44,
             "role": "役割", "returns": "bool", "notes": "",
             "params": [{"id": uid(), "name": "token", "type": "str", "description": ""}],
-            "apis": [{"id": uid(), "name": "jwt.decode"}],
+            "apis": [{"id": uid(), "name": "jwt.decode", "version": "2.10.1"}],
             "checklist": [{"id": uid(), "text": "test", "done": True}],
             "updatedAt": "2026-01-01T00:00:00.000Z",
         }

@@ -22,7 +22,7 @@ export interface FunctionItem {
   returns: string;
   notes: string;
   params: { id: string; name: string; type: string; description: string }[];
-  apis: { id: string; name: string }[];
+  apis: { id: string; name: string; version: string }[];
   checklist: { id: string; text: string; done: boolean }[];
   updatedAt: string;
 }

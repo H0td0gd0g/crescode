@@ -364,7 +364,11 @@ function CanvasView() {
         <Menu role="dialog" label={t('canvas.libraries', { name: menuFunction.name })} at={menu} onClose={closeMenu} className="max-w-80">
           <p className="px-3 text-xs text-sub">{t('panel.apis')}</p>
           <ul className="max-h-60 overflow-y-auto px-3 py-1 font-mono [overflow-wrap:anywhere]">
-            {libraries(menuFunction).map((api) => <li key={api.id} className="py-0.5">{api.name}</li>)}
+            {libraries(menuFunction).map((api) => (
+              <li key={api.id} className="py-0.5">
+                {api.name} {api.version && <span className="ml-1 text-xs text-sub">{api.version}</span>}
+              </li>
+            ))}
           </ul>
         </Menu>
       )}

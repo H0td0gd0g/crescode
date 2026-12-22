@@ -1,11 +1,13 @@
 import { useReactFlow, useViewport } from '@xyflow/react';
-import { FilePlus2, Maximize, Minus, Plus, Redo2, SquareFunction, Trash2, Undo2, Workflow } from 'lucide-react';
+import { FilePlus2, Maximize, Minus, Package, Plus, Redo2, SquareFunction, Trash2, Undo2, Workflow } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { arrange } from '../lib/layout';
 import { MarkSwitches } from '../plugins/MarkSwitches';
 import { useStore } from '../store/design';
 import { Button, IconButton } from '../ui/Button';
 import { addFunction, remove, targetFile } from './actions';
+import { LibrariesDialog } from './LibrariesDialog';
 
 const Divider = () => <span className="mx-1 h-4 w-px bg-border" />;
 
@@ -15,6 +17,7 @@ export function Toolbar({ onAddFile, onFit }: { onAddFile: () => void; onFit: ()
   const { zoom } = useViewport();
   const { past, future, selection, design, undo, redo, commit } = useStore();
   const file = targetFile();
+  const [showLibraries, setShowLibraries] = useState(false);
 
   return (
     <div role="toolbar" aria-label={t('canvas.toolbar')} className="flex h-9 shrink-0 items-center gap-1 border-b border-border bg-panel px-2">
@@ -41,6 +44,11 @@ export function Toolbar({ onAddFile, onFit }: { onAddFile: () => void; onFit: ()
         {t('canvas.arrange')}
       </Button>
       <IconButton icon={Trash2} label={t('canvas.deleteSelected')} disabled={selection.size === 0} onClick={() => remove(selection)} />
+      <Divider />
+      <Button icon={Package} onClick={() => setShowLibraries(true)}>
+        {t('libraries.title')}
+      </Button>
+      {showLibraries && <LibrariesDialog onClose={() => setShowLibraries(false)} />}
       <MarkSwitches />
       <div className="ml-auto flex items-center gap-1">
         <IconButton icon={Maximize} label={t('canvas.fit')} tipEnd onClick={onFit} />

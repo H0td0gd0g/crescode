@@ -64,7 +64,7 @@ export function toMarkdown(name: string, design: Design, t: TFunction): string {
       }
       if (fn.returns.trim()) section(t('panel.returns'), code(fn.returns));
       const apis = fn.apis.filter((a) => a.name.trim());
-      if (apis.length) section(t('panel.apis'), apis.map((a) => `- ${code(a.name)}`).join('\n'));
+      if (apis.length) section(t('panel.apis'), apis.map((a) => `- ${code(a.name)}${a.version.trim() ? ` ${plain(a.version)}` : ''}`).join('\n'));
       const calls = design.calls.filter((c) => c.sourceId === fn.id);
       if (calls.length) {
         section(t('markdown.calls'), calls.map((c) => reference(c.targetId)).join('\n'));

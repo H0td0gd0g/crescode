@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { adoptVersion, libraryOf, setVersion } from '../lib/libraries';
 import { updateFunction } from '../lib/operations';
 import { countByStatus, percentText, progress } from '../lib/progress';
 import { STATUSES, type FileItem, type FunctionItem } from '../lib/types';
@@ -68,10 +69,31 @@ function FunctionDetails({ fn }: { fn: FunctionItem }) {
         removeLabel={t('panel.removeApi')}
         items={fn.apis}
         onChange={(apis, field) => update({ apis }, field)}
-        blank={() => ({ id: crypto.randomUUID(), name: '' })}
+        blank={() => ({ id: crypto.randomUUID(), name: '', version: '' })}
       >
         {(api, set) => (
-          <TextInput mono aria-label={t('panel.apiName')} placeholder={t('panel.apiName')} value={api.name} onChange={(name) => set({ name }, 'name')} />
+          <div className="grid grid-cols-[1fr_88px] gap-1">
+            <TextInput
+              mono
+              aria-label={t('panel.apiName')}
+              placeholder={t('panel.apiName')}
+              value={api.name}
+              onChange={(name) => set({ name }, 'name')}
+              onBlur={() => commit((d) => adoptVersion(d, api.id), `${fn.id}:${api.id}:name`)}
+            />
+            <TextInput
+              mono
+              aria-label={t('libraries.version')}
+              placeholder={t('libraries.version')}
+              title={api.version || undefined}
+              value={api.version}
+              onChange={(version) => {
+                const library = libraryOf(api.name);
+                if (library) commit((d) => setVersion(d, library, version), `${fn.id}:${api.id}:version`);
+                else set({ version }, 'version');
+              }}
+            />
+          </div>
         )}
       </Rows>
       <Rows

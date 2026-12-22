@@ -64,6 +64,7 @@ class Param(Model):
 class ApiItem(Model):
     id: UUID
     name: Text = ""
+    version: Text = ""
 
 
 class CheckItem(Model):

@@ -45,7 +45,7 @@ test('a skeleton holds what the design says', () => {
   const login = fn('login', {
     role: 'Signs a user in.', returns: 'dict[str, User | None]', notes: 'Slow',
     params: [param('email', 'str', 'Address'), param('password', 'text or bytes')],
-    apis: [{ id: 'a', name: 'POST /login' }],
+    apis: [{ id: 'a', name: 'POST /login', version: '' }],
     checklist: [{ id: '1', text: 'Lock out', done: false }, { id: '2', text: 'Hash', done: true }],
   });
   const { files } = python(design([login, fn('User.save', { y: 9 })], [['login', 'User.save']]));
