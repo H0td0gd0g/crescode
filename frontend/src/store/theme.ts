@@ -9,7 +9,7 @@ export const useTheme = create<{ theme: Theme; toggle: () => void }>()((set, get
     const theme = get().theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = theme;
     try {
-      localStorage.setItem('mona.theme', theme);
+      localStorage.setItem('crescode.theme', theme);
     } catch {
       // Storage can be blocked; the choice then lasts until reload.
     }

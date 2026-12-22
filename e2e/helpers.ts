@@ -7,9 +7,9 @@ export async function openProject(page: Page, request: APIRequestContext, name: 
   await page.goto('/favicon.svg');
   await page.evaluate(
     ([id, theme, lang]) => {
-      localStorage.setItem('mona.project', id);
-      localStorage.setItem('mona.theme', theme);
-      localStorage.setItem('mona.lang', lang);
+      localStorage.setItem('crescode.project', id);
+      localStorage.setItem('crescode.theme', theme);
+      localStorage.setItem('crescode.lang', lang);
     },
     [project.id, look.theme ?? 'dark', look.lang ?? 'en'],
   );

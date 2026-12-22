@@ -48,6 +48,6 @@ async def headers(request: Request, call_next):
 # The app has no login, so reject other host names (DNS rebinding).
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 
-static_dir = Path(os.environ.get("MONA_STATIC", "/app/static"))
+static_dir = Path(os.environ.get("CRESCODE_STATIC", "/app/static"))
 if static_dir.is_dir():
     app.mount("/", StaticFiles(directory=static_dir, html=True))

@@ -45,7 +45,7 @@ CREATE INDEX IF NOT EXISTS calls_project ON calls(project_id);
 
 
 def db_path() -> Path:
-    return Path(os.environ.get("MONA_DB", "/data/mona.db"))
+    return Path(os.environ.get("CRESCODE_DB", "/data/crescode.db"))
 
 
 def connect() -> sqlite3.Connection:

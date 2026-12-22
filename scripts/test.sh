@@ -3,9 +3,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-export MONA_PORT="${MONA_TEST_PORT:-8091}"
-export MONA_URL="http://127.0.0.1:$MONA_PORT"
-compose() { docker compose -p mona-test "$@"; }
+export CRESCODE_PORT="${CRESCODE_TEST_PORT:-8091}"
+export CRESCODE_URL="http://127.0.0.1:$CRESCODE_PORT"
+compose() { docker compose -p crescode-test "$@"; }
 node_box() { docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD/$1:/w" -w /w node:24-slim "${@:2}"; }
 logs=$(mktemp -d)
 cleanup() { compose down -v >/dev/null 2>&1 || true; rm -rf "$logs"; }

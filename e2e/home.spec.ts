@@ -31,7 +31,7 @@ test('home opens, creates, renames and deletes projects', async ({ page, request
   await page.getByRole('menuitemradio', { name: 'Done' }).click();
   await home.click();
   await expect(row('Home-main')).toContainText('5/10');
-  await expect(page).toHaveTitle('mona');
+  await expect(page).toHaveTitle('Crescode');
 
   // Keys must not edit the design that is out of sight.
   await page.keyboard.press('Control+z');
@@ -66,8 +66,22 @@ test('home opens, creates, renames and deletes projects', async ({ page, request
 test('importing from home opens the new project', async ({ page, request }) => {
   await openProject(page, request, 'Home-import');
   await page.getByRole('button', { name: 'Show all projects' }).click();
-  const text = JSON.stringify({ format: 'mona-design', schemaVersion: 1, name: 'Home-imported', design: { files: [], functions: [], calls: [] } });
+  const text = JSON.stringify({ format: 'crescode-design', schemaVersion: 1, name: 'Home-imported', design: { files: [], functions: [], calls: [] } });
   await page.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(text) });
   await expect(page).toHaveTitle('Home-imported');
   await expect(page.locator('.react-flow')).toBeVisible();
+});
+
+test('settings saved under the former name carry over', async ({ page, request }) => {
+  const project = await (await request.post('/api/projects', { data: { name: 'Carried' } })).json();
+  await page.goto('/favicon.svg');
+  await page.evaluate((id) => {
+    localStorage.setItem('mona.theme', 'light');
+    localStorage.setItem('mona.lang', 'ja');
+    localStorage.setItem('mona.project', id);
+  }, project.id);
+  await page.goto('/');
+  await expect(page).toHaveTitle('Carried');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
 });

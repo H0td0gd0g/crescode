@@ -1,7 +1,7 @@
 """Backs up and restores the whole database through stdin and stdout.
 
-python -m app.backup dump > mona-backup.db
-python -m app.backup restore < mona-backup.db    (with the app stopped)
+python -m app.backup dump > crescode-backup.db
+python -m app.backup restore < crescode-backup.db    (with the app stopped)
 """
 
 import os

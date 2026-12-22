@@ -1,1 +1,1 @@
-{"name":"mona-e2e","private":true,"type":"module","scripts":{"test":"playwright test"},"devDependencies":{"@playwright/test":"^1.66.1","@types/node":"^26.6.12"}}
+{"name":"crescode-e2e","private":true,"type":"module","scripts":{"test":"playwright test"},"devDependencies":{"@playwright/test":"^1.66.1","@types/node":"^26.6.12"}}

@@ -23,7 +23,7 @@ void i18n.use(initReactI18next).init({
 export function setLanguage(language: Language) {
   document.documentElement.lang = language;
   try {
-    localStorage.setItem('mona.lang', language);
+    localStorage.setItem('crescode.lang', language);
   } catch {
     // Storage can be blocked; the choice then lasts until reload.
   }

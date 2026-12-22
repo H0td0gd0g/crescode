@@ -1,6 +1,6 @@
 <p align="center"><img src="frontend/public/icon.svg" alt="" width="160"></p>
 
-<h1 align="center">mona</h1>
+<h1 align="center">Crescode</h1>
 
 ファイル、関数、呼び出し関係をマウスで描き、実装の進捗も管理できる個人用のWebアプリです。
 手元のPCだけで動き、使用中に外部へ通信しません。日本語と英語、ダークとライトに対応しています。
@@ -16,7 +16,7 @@ docker compose up -d --build
 http://localhost:8080 を開きます。止めるときは `docker compose down` です。
 `-v` を付けると**すべての設計図が消えます**。
 
-ログイン機能がないため、このPCからしか開けません。ポートは `MONA_PORT=9000 docker compose up -d` で変えられます。
+ログイン機能がないため、このPCからしか開けません。ポートは `CRESCODE_PORT=9000 docker compose up -d` で変えられます。
 
 ## 使い方
 
@@ -38,14 +38,14 @@ http://localhost:8080 を開きます。止めるときは `docker compose down`
 プロジェクト単位なら、右上の「…」からJSONで書き出せます。全体は次のコマンドです。
 
 ```sh
-docker compose exec -T app python -m app.backup dump > mona-backup.db
+docker compose exec -T app python -m app.backup dump > crescode-backup.db
 ```
 
 復元すると、**今のデータはバックアップの内容に置き換わります**。
 
 ```sh
 docker compose down
-docker compose run --rm -T app python -m app.backup restore < mona-backup.db
+docker compose run --rm -T app python -m app.backup restore < crescode-backup.db
 docker compose up -d
 ```
 

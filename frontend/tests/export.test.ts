@@ -39,6 +39,11 @@ test('JSON round-trips and carries fixed status values', () => {
   expect(text).toContain('"status": "on_hold"');
 });
 
+test('files exported under the former name still import', () => {
+  const old = toJson('設計', sample()).replace('crescode-design', 'mona-design');
+  expect(parseExport(old).name).toBe('設計');
+});
+
 test('foreign and newer files are told apart', () => {
   for (const text of ['', 'null', '[]', '{"a":1}', 'not json']) {
     expect(() => parseExport(text)).toThrow('IMPORT_INVALID');

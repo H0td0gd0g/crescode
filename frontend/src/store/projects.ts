@@ -6,7 +6,7 @@ import { countByStatus } from '../lib/progress';
 import { flush, markSaved } from './autosave';
 import { useStore } from './design';
 
-const LAST = 'mona.project';
+const LAST = 'crescode.project';
 
 function lastOpened() {
   try {

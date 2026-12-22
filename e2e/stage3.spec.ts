@@ -108,7 +108,7 @@ test('JSON exported in Japanese imports in English as the same design', async ({
   expect((await exportFile(page, 'Export and import', 'Export Markdown')).text).toContain('Status: In progress');
 
   await importText(page, out.text);
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('mona.project'))).not.toBe(p.id);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('crescode.project'))).not.toBe(p.id);
   await expect(page.locator('header button[aria-haspopup=menu]').first()).toContainText('認証: サービス');
   await expect(page.locator('.react-flow__edge')).toHaveCount(10);
   const again = await exportFile(page, 'Export and import', 'Export JSON');
@@ -129,7 +129,7 @@ test('long names stay inside the header, list and canvas', async ({ page, reques
   const long = 'とても長いプロジェクト名'.repeat(12);
   await openProject(page, request, long, { lang: 'en' });
   const design = {
-    format: 'mona-design', schemaVersion: 1, name: long,
+    format: 'crescode-design', schemaVersion: 1, name: long,
     design: {
       files: [{ id: crypto.randomUUID(), name: `src/${'deep/'.repeat(30)}file.py`, x: 0, y: 0, width: 232, height: 96 }],
       functions: [] as object[], calls: [],

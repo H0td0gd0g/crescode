@@ -5,3 +5,4 @@ __pycache__
 .pytest_cache
 e2e/shots
 e2e/test-results
+backups/
