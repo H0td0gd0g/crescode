@@ -43,18 +43,10 @@ docker compose exec app python -m app.auth reset
 
 ## Plugins
 
-Add only the features you need. Click "…" at the top right, then "Plugins" and "Add from file", and choose a ZIP file.
+Add only the features you need. Download a ZIP file from [Crescode plugins](https://github.com/H0td0gd0g/crescode-plugins).
+Then click "…" at the top right, choose "Plugins" and "Add from file", and pick the ZIP as it is.
 
-| Plugin | What it does |
-|---|---|
-| `skeleton-python` | Creates Python files with empty functions from the design |
-| `next-functions` | Shows functions you can start now because everything they call is done |
-
-This command creates the ZIP files in `plugins/dist` (needs Python 3).
-
-```sh
-scripts/pack-plugins.py
-```
+To write your own, see [Make a plugin](https://github.com/H0td0gd0g/crescode-plugins/blob/main/docs/making-plugins.md).
 
 Plugins run in isolation. They cannot use the network and can read only the design they are given.
 If a plugin can change designs, Crescode says so when you add it.

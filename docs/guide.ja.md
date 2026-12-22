@@ -43,18 +43,10 @@ docker compose exec app python -m app.auth reset
 
 ## プラグイン
 
-必要な機能だけを後から足せます。右上の「…」→「プラグイン」→「ファイルから追加」で、ZIPファイルを選びます。
+必要な機能だけを後から足せます。[Crescodeのプラグイン](https://github.com/H0td0gd0g/crescode-plugins/blob/main/README.ja.md)からZIPをダウンロードします。
+右上の「…」→「プラグイン」→「ファイルから追加」で、ZIPを展開せずに選びます。
 
-| プラグイン | できること |
-|---|---|
-| `skeleton-python` | 設計図から、空の関数が入ったPythonファイルを作る |
-| `next-functions` | 呼び出し先がすべて完了していて、今すぐ着手できる関数を示す |
-
-ZIPは次のコマンドで `plugins/dist` にできます（Python 3が必要）。
-
-```sh
-scripts/pack-plugins.py
-```
+自分で作るときは[プラグインの作り方](https://github.com/H0td0gd0g/crescode-plugins/blob/main/docs/making-plugins.ja.md)を見てください。
 
 プラグインは隔離して動かすため、通信はできず、渡された設計図しか読めません。
 設計図を変更するプラグインは、追加するときにそう表示されます。
