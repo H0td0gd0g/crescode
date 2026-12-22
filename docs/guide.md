@@ -51,6 +51,15 @@ To write your own, see [Make a plugin](https://github.com/H0td0gd0g/crescode-plu
 Plugins run in isolation. They cannot use the network and can read only the design they are given.
 If a plugin can change designs, Crescode says so when you add it.
 
+## Editors
+
+These show your design beside the code and jump to a function when you choose it.
+
+- [Crescode for VS Code](https://github.com/H0td0gd0g/crescode-vscode)
+- [Crescode for JetBrains](https://github.com/H0td0gd0g/crescode-jetbrains) (CLion, PyCharm, IntelliJ IDEA and others)
+
+Install them in the editor, not from "Plugins" in Crescode.
+
 ## Backup
 
 To export one project as JSON, use "…" at the top right. To back up everything, run:

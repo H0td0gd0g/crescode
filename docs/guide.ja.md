@@ -51,6 +51,15 @@ docker compose exec app python -m app.auth reset
 プラグインは隔離して動かすため、通信はできず、渡された設計図しか読めません。
 設計図を変更するプラグインは、追加するときにそう表示されます。
 
+## エディタとの連携
+
+コードの横に設計図を表示し、選んだ関数の場所へ移動できます。
+
+- [VS Code用](https://github.com/H0td0gd0g/crescode-vscode/blob/main/README.ja.md)
+- [JetBrains用](https://github.com/H0td0gd0g/crescode-jetbrains/blob/main/README.ja.md)（CLion、PyCharm、IntelliJ IDEAなど）
+
+Crescodeの「プラグイン」からではなく、エディタのほうに入れます。
+
 ## バックアップ
 
 プロジェクト単位なら、右上の「…」からJSONで書き出せます。全体は次のコマンドです。
