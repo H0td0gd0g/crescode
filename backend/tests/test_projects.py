@@ -1,0 +1,115 @@
+from uuid import uuid4
+
+
+def uid():
+    return str(uuid4())
+
+
+def make_design():
+    file, a, b = uid(), uid(), uid()
+
+    def fn(id, name, status):
+        return {
+            "id": id, "fileId": file, "name": name, "status": status, "x": 12, "y": 44,
+            "role": "役割", "returns": "bool", "notes": "",
+            "params": [{"id": uid(), "name": "token", "type": "str", "description": ""}],
+            "apis": [{"id": uid(), "name": "jwt.decode"}],
+            "checklist": [{"id": uid(), "text": "test", "done": True}],
+            "updatedAt": "2026-01-01T00:00:00.000Z",
+        }
+
+    return {
+        "files": [{"id": file, "name": "auth.py", "x": 0, "y": -8, "width": 232, "height": 120}],
+        "functions": [fn(a, "login", "todo"), fn(b, "検証", "on_hold")],
+        "calls": [{"id": uid(), "sourceId": a, "targetId": b},
+                  {"id": uid(), "sourceId": b, "targetId": b}],
+    }
+
+
+def create(client, name="P"):
+    return client.post("/api/projects", json={"name": name}).json()
+
+
+def save(client, project, design, revision=0):
+    return client.put(
+        f"/api/projects/{project['id']}/design", json={"revision": revision, "design": design}
+    )
+
+
+def code(response):
+    return response.json()["error"]["code"]
+
+
+def test_project_lifecycle(client):
+    p = create(client, "  設計  ")
+    assert p["name"] == "設計"
+    assert client.patch(f"/api/projects/{p['id']}", json={"name": "B"}).json()["name"] == "B"
+    assert [x["id"] for x in client.get("/api/projects").json()] == [p["id"]]
+    assert client.delete(f"/api/projects/{p['id']}").status_code == 204
+    r = client.get(f"/api/projects/{p['id']}")
+    assert r.status_code == 404 and code(r) == "PROJECT_NOT_FOUND"
+
+
+def test_design_round_trip_and_resave(client):
+    p, design = create(client), make_design()
+    assert save(client, p, design).json()["revision"] == 1
+    assert client.get(f"/api/projects/{p['id']}").json()["design"] == design
+    assert save(client, p, design, 1).json()["revision"] == 2
+
+
+def test_stale_revision_is_rejected_and_keeps_data(client):
+    p, design = create(client), make_design()
+    save(client, p, design)
+    r = save(client, p, {"files": [], "functions": [], "calls": []}, 0)
+    assert r.status_code == 409 and code(r) == "REVISION_CONFLICT"
+    assert client.get(f"/api/projects/{p['id']}").json()["design"] == design
+
+
+def test_invalid_designs_are_rejected(client):
+    p = create(client)
+    bad_status, dangling, twice = make_design(), make_design(), make_design()
+    bad_status["functions"][0]["status"] = "完了"
+    dangling["calls"][0]["targetId"] = uid()
+    twice["calls"].append({**twice["calls"][0], "id": uid()})
+    for design in (bad_status, dangling, twice):
+        r = save(client, p, design)
+        assert r.status_code == 422 and code(r) == "VALIDATION_FAILED"
+
+
+def test_ids_of_another_project_cannot_be_taken(client):
+    a, b, design = create(client, "A"), create(client, "B"), make_design()
+    save(client, a, design)
+    assert code(save(client, b, design)) == "VALIDATION_FAILED"
+    assert client.get(f"/api/projects/{a['id']}").json()["design"] == design
+
+
+def test_foreign_host_is_rejected(client):
+    assert client.get("/api/projects", headers={"host": "evil.example"}).status_code == 400
+
+
+def test_import_copies_the_design_with_new_ids(client):
+    design = make_design()
+    first = client.post("/api/projects/import", json={"name": "A", "design": design})
+    second = client.post("/api/projects/import", json={"name": "A", "design": design})
+    assert first.status_code == second.status_code == 201
+    a, b = first.json(), second.json()
+    assert a["project"]["id"] != b["project"]["id"]
+    assert a["design"]["files"][0]["id"] != b["design"]["files"][0]["id"]
+    got = a["design"]
+    names = {f["id"]: f["name"] for f in got["functions"]}
+    assert [(names[c["sourceId"]], names[c["targetId"]]) for c in got["calls"]] == [
+        ("login", "検証"), ("検証", "検証")]
+    assert [f["status"] for f in got["functions"]] == ["todo", "on_hold"]
+    assert client.get(f"/api/projects/{a['project']['id']}").json()["design"] == got
+
+
+def test_broken_imports_leave_nothing_behind(client):
+    bad_date, bad_size, dangling, extra = (make_design() for _ in range(4))
+    bad_date["functions"][0]["updatedAt"] = "2026-13-45T00:00:00Z"
+    bad_size["files"][0]["width"] = 1e300
+    dangling["functions"][0]["fileId"] = uid()
+    extra["surprise"] = 1
+    for design in (bad_date, bad_size, dangling, extra, {}, []):
+        r = client.post("/api/projects/import", json={"name": "A", "design": design})
+        assert r.status_code == 422 and code(r) == "VALIDATION_FAILED"
+    assert client.get("/api/projects").json() == []

@@ -1,0 +1,141 @@
+{
+  "app": {
+    "loading": "Loading",
+    "retry": "Retry",
+    "reload": "Reload"
+  },
+  "language": {
+    "label": "Language",
+    "ja": "日本語",
+    "en": "EN"
+  },
+  "theme": {
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "project": {
+    "menu": "Switch or manage projects",
+    "untitled": "Untitled project",
+    "new": "New project",
+    "rename": "Rename project",
+    "delete": "Delete project",
+    "name": "Project name",
+    "updated": "Updated {{date}}",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "All of its files, functions and arrows will be deleted. This can't be undone."
+  },
+  "action": {
+    "cancel": "Cancel",
+    "create": "Create",
+    "save": "Save",
+    "delete": "Delete",
+    "rename": "Rename"
+  },
+  "save": {
+    "saving": "Saving",
+    "saved": "Saved",
+    "failed": "Couldn't save"
+  },
+  "canvas": {
+    "label": "Design canvas",
+    "toolbar": "Canvas tools",
+    "addFile": "Add file",
+    "addFunction": "Add function",
+    "addFunctionHint": "Select a file first",
+    "undo": "Undo",
+    "redo": "Redo",
+    "arrange": "Auto-arrange",
+    "deleteSelected": "Delete selection",
+    "fit": "Fit to screen",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "Zoom to 100%",
+    "minimap": "Minimap",
+    "empty": "No files yet",
+    "fileName": "File name",
+    "functionName": "Function name",
+    "fileAria": "File {{name}}",
+    "functionAria": "Function {{name}}",
+    "callAria": "{{source}} calls {{target}}",
+    "portOut": "Drag to the function this calls",
+    "portIn": "Drag to the function that calls this",
+    "nodeHelp": "Press Enter to select, Delete to remove.",
+    "edgeHelp": "Press Enter to select, Delete to remove."
+  },
+  "status": {
+    "label": "Status",
+    "todo": "To do",
+    "in_progress": "In progress",
+    "done": "Done",
+    "on_hold": "On hold",
+    "change": "Change status (now: {{status}})"
+  },
+  "progress": {
+    "label": "Completion",
+    "count": "{{done}} of {{total}} done"
+  },
+  "panel": {
+    "functionDetails": "Function details",
+    "fileDetails": "File details",
+    "file": "File",
+    "close": "Close",
+    "role": "Purpose",
+    "params": "Parameters",
+    "paramName": "Name",
+    "paramType": "Type",
+    "paramDescription": "Description",
+    "returns": "Returns",
+    "apis": "APIs used",
+    "apiName": "API name",
+    "checklist": "Checklist",
+    "task": "Task",
+    "notes": "Notes",
+    "add": "Add",
+    "removeParam": "Remove parameter",
+    "removeApi": "Remove API",
+    "removeTask": "Remove task"
+  },
+  "view": {
+    "label": "Switch view",
+    "canvas": "Canvas",
+    "list": "List"
+  },
+  "transfer": {
+    "menu": "Export and import",
+    "exportJson": "Export JSON",
+    "exportMarkdown": "Export Markdown",
+    "importJson": "Import JSON",
+    "failed": "Couldn't import",
+    "chooseAnother": "Choose another file"
+  },
+  "list": {
+    "toolbar": "List filters",
+    "search": "Search functions and files",
+    "statusFilter": "Filter by status",
+    "fileFilter": "Filter by file",
+    "allFiles": "All files",
+    "clear": "Clear filters",
+    "shown": "{{shown}} of {{total}}",
+    "function": "Function",
+    "file": "File",
+    "updated": "Updated",
+    "noFunctions": "No functions yet",
+    "noMatch": "No matching functions",
+    "openCanvas": "Open canvas"
+  },
+  "markdown": {
+    "calls": "Calls",
+    "calledBy": "Called by"
+  },
+  "error": {
+    "PROJECT_NOT_FOUND": "This project was deleted",
+    "REVISION_CONFLICT": "Changed in another tab",
+    "VALIDATION_FAILED": "Check your input",
+    "NOT_FOUND": "Not found",
+    "REQUEST_FAILED": "Request failed",
+    "INTERNAL_ERROR": "Server error",
+    "NETWORK_ERROR": "Can't reach the server",
+    "IMPORT_INVALID": "This file is damaged or wasn't exported from this app",
+    "IMPORT_VERSION": "This file was exported from a newer version of the app"
+  }
+}

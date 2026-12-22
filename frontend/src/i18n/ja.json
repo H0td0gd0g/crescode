@@ -1,0 +1,141 @@
+{
+  "app": {
+    "loading": "読み込み中",
+    "retry": "再試行",
+    "reload": "再読み込み"
+  },
+  "language": {
+    "label": "表示言語",
+    "ja": "日本語",
+    "en": "EN"
+  },
+  "theme": {
+    "toLight": "ライトテーマに切り替え",
+    "toDark": "ダークテーマに切り替え"
+  },
+  "project": {
+    "menu": "プロジェクトの切り替えと管理",
+    "untitled": "無題のプロジェクト",
+    "new": "新規プロジェクト",
+    "rename": "プロジェクト名を変更",
+    "delete": "プロジェクトを削除",
+    "name": "プロジェクト名",
+    "updated": "{{date}} 更新",
+    "deleteTitle": "「{{name}}」を削除しますか？",
+    "deleteBody": "ファイル、関数、矢印がすべて削除されます。元に戻せません。"
+  },
+  "action": {
+    "cancel": "キャンセル",
+    "create": "作成",
+    "save": "保存",
+    "delete": "削除",
+    "rename": "名前を変更"
+  },
+  "save": {
+    "saving": "保存中",
+    "saved": "保存済み",
+    "failed": "保存できませんでした"
+  },
+  "canvas": {
+    "label": "設計図のキャンバス",
+    "toolbar": "キャンバスの操作",
+    "addFile": "ファイルを追加",
+    "addFunction": "関数を追加",
+    "addFunctionHint": "先にファイルを選択してください",
+    "undo": "元に戻す",
+    "redo": "やり直す",
+    "arrange": "自動整列",
+    "deleteSelected": "選択した項目を削除",
+    "fit": "全体を表示",
+    "zoomIn": "拡大",
+    "zoomOut": "縮小",
+    "zoomReset": "100%で表示",
+    "minimap": "ミニマップ",
+    "empty": "ファイルがありません",
+    "fileName": "ファイル名",
+    "functionName": "関数名",
+    "fileAria": "ファイル {{name}}",
+    "functionAria": "関数 {{name}}",
+    "callAria": "{{source}} から {{target}} への呼び出し",
+    "portOut": "ドラッグして呼び出し先につなぐ",
+    "portIn": "ドラッグして呼び出し元につなぐ",
+    "nodeHelp": "Enterで選択、Deleteで削除します。",
+    "edgeHelp": "Enterで選択、Deleteで削除します。"
+  },
+  "status": {
+    "label": "状態",
+    "todo": "未着手",
+    "in_progress": "作業中",
+    "done": "完了",
+    "on_hold": "保留",
+    "change": "状態を変更（現在: {{status}}）"
+  },
+  "progress": {
+    "label": "完了率",
+    "count": "{{total}}個中{{done}}個が完了"
+  },
+  "panel": {
+    "functionDetails": "関数の詳細",
+    "fileDetails": "ファイルの詳細",
+    "file": "ファイル",
+    "close": "閉じる",
+    "role": "役割",
+    "params": "引数",
+    "paramName": "名前",
+    "paramType": "型",
+    "paramDescription": "説明",
+    "returns": "戻り値",
+    "apis": "使用API",
+    "apiName": "API名",
+    "checklist": "チェックリスト",
+    "task": "作業内容",
+    "notes": "メモ",
+    "add": "追加",
+    "removeParam": "引数を削除",
+    "removeApi": "APIを削除",
+    "removeTask": "作業を削除"
+  },
+  "view": {
+    "label": "画面の切り替え",
+    "canvas": "キャンバス",
+    "list": "一覧"
+  },
+  "transfer": {
+    "menu": "書き出しと読み込み",
+    "exportJson": "JSONを書き出す",
+    "exportMarkdown": "Markdownを書き出す",
+    "importJson": "JSONを読み込む",
+    "failed": "読み込めませんでした",
+    "chooseAnother": "別のファイルを選択"
+  },
+  "list": {
+    "toolbar": "一覧の絞り込み",
+    "search": "関数名・ファイル名で検索",
+    "statusFilter": "状態で絞り込む",
+    "fileFilter": "ファイルで絞り込む",
+    "allFiles": "すべてのファイル",
+    "clear": "絞り込みを解除",
+    "shown": "{{shown}} / {{total}} 件",
+    "function": "関数",
+    "file": "ファイル",
+    "updated": "更新日時",
+    "noFunctions": "関数がありません",
+    "noMatch": "一致する関数がありません",
+    "openCanvas": "キャンバスを開く"
+  },
+  "markdown": {
+    "calls": "呼び出し先",
+    "calledBy": "呼び出し元"
+  },
+  "error": {
+    "PROJECT_NOT_FOUND": "このプロジェクトは削除されています",
+    "REVISION_CONFLICT": "別のタブで変更されています",
+    "VALIDATION_FAILED": "入力内容を確認してください",
+    "NOT_FOUND": "見つかりませんでした",
+    "REQUEST_FAILED": "処理できませんでした",
+    "INTERNAL_ERROR": "サーバーでエラーが発生しました",
+    "NETWORK_ERROR": "サーバーに接続できません",
+    "IMPORT_INVALID": "このアプリで書き出したJSONではないか、内容が壊れています",
+    "IMPORT_VERSION": "新しい版のアプリで書き出したJSONのため、読み込めません"
+  }
+}

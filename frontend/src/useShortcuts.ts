@@ -1,0 +1,26 @@
+import { useEffect } from 'react';
+import { remove } from './canvas/actions';
+import { useStore } from './store/design';
+
+/** Undo, redo and delete, for both the canvas and the list. */
+export function useShortcuts() {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement;
+      if (target.closest('input, textarea, select, dialog')) return;
+      const { undo, redo, selection } = useStore.getState();
+      const key = event.key.toLowerCase();
+      if ((event.ctrlKey || event.metaKey) && (key === 'z' || key === 'y')) {
+        event.preventDefault();
+        if (key === 'y' || event.shiftKey) redo();
+        else undo();
+      } else if ((key === 'delete' || key === 'backspace') && selection.size) {
+        if (target.closest('[data-panel]')) return;
+        event.preventDefault();
+        remove(selection);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
+}

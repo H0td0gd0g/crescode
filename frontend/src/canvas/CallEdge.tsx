@@ -1,0 +1,42 @@
+import { BaseEdge, useInternalNode, type Edge, type EdgeProps } from '@xyflow/react';
+import { callPath, type Rect } from '../lib/callPath';
+import { FN_HEIGHT, FN_WIDTH } from '../lib/geometry';
+
+export type CallEdgeType = Edge<
+  { shift: number; lane: number; obstacles: Rect[]; active: boolean },
+  'call'
+>;
+
+export function CallEdge({ id, source, target, selected, data }: EdgeProps<CallEdgeType>) {
+  const from = useInternalNode(source);
+  const to = useInternalNode(target);
+  if (!from || !to || !data) return null;
+  const rect = (node: typeof from) => ({
+    ...node.internals.positionAbsolute,
+    width: FN_WIDTH,
+    height: FN_HEIGHT,
+  });
+  return (
+    <BaseEdge
+      id={id}
+      path={callPath(rect(from), rect(to), { self: source === target, ...data })}
+      markerEnd={`url(#${selected || data.active ? 'arrow-selected' : 'arrow'})`}
+      className={data.active ? 'active-call' : undefined}
+      interactionWidth={16}
+    />
+  );
+}
+
+export function ArrowMarkers() {
+  return (
+    <svg aria-hidden className="absolute size-0">
+      <defs>
+        {(['arrow', 'arrow-selected'] as const).map((id) => (
+          <marker key={id} id={id} viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M0 0 8 4 0 8z" className={id === 'arrow' ? 'fill-(--arrow)' : 'fill-accent'} />
+          </marker>
+        ))}
+      </defs>
+    </svg>
+  );
+}

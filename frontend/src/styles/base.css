@@ -1,0 +1,218 @@
+@import 'tailwindcss';
+@import '@xyflow/react/dist/base.css';
+@import '@fontsource-variable/nunito-sans/wght.css';
+@import '@fontsource-variable/noto-sans-jp/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+@import './tokens.css';
+
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-sub: var(--sub);
+  --color-button: var(--button);
+  --color-button-hover: var(--button-hover);
+  --color-on-button: var(--on-button);
+  --color-accent: var(--accent);
+  --color-frame: var(--frame);
+  --color-todo: var(--todo);
+  --color-in-progress: var(--in-progress);
+  --color-done: var(--done);
+  --color-on-hold: var(--on-hold);
+  --color-hover: var(--hover);
+  --color-field: var(--field);
+  --color-field-border: var(--field-border);
+  --color-scrim: var(--scrim);
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --shadow-*: initial;
+  --font-sans: 'Nunito Sans Variable', 'Noto Sans JP Variable', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'Noto Sans JP Variable', monospace;
+  --default-transition-duration: 120ms;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+  overflow: hidden;
+}
+
+* {
+  scrollbar-color: var(--field-border) transparent;
+  scrollbar-width: thin;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Tooltip: <button data-tip="..."> */
+[data-tip] {
+  position: relative;
+}
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  left: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--field-border);
+  border-radius: 2px;
+  background: var(--panel);
+  color: var(--text);
+  font: 400 12px/18px var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+[data-tip][data-tip-end]::after {
+  left: auto;
+  right: 0;
+}
+[data-tip]:hover::after,
+[data-tip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 100ms 400ms, visibility 0s 400ms;
+}
+
+/* Native checkboxes ignore the theme's field colors */
+.check {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--field-border);
+  border-radius: 2px;
+  background: var(--field);
+}
+.check:checked {
+  border-color: var(--button);
+  background: var(--button);
+}
+.check:checked::after {
+  content: '';
+  width: 8px;
+  height: 4px;
+  border: solid var(--on-button);
+  border-width: 0 0 1.5px 1.5px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+/* Canvas */
+.react-flow {
+  --xy-background-color: var(--bg);
+  --xy-background-pattern-color: var(--grid);
+  --xy-edge-stroke: var(--arrow);
+  --xy-edge-stroke-width: 1.5;
+  --xy-edge-stroke-selected: var(--accent);
+  --xy-connectionline-stroke: var(--accent);
+  --xy-connectionline-stroke-width: 1.5;
+  --xy-minimap-background-color: var(--panel);
+  --xy-minimap-mask-stroke-color: var(--accent);
+  --xy-minimap-mask-stroke-width: 1;
+  --xy-minimap-node-background-color: var(--border);
+  --xy-selection-border: 1px solid var(--accent);
+  --xy-selection-background-color: transparent;
+}
+.react-flow__node:focus-visible {
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke-width: 2;
+}
+.react-flow__edge .active-call,
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke: var(--accent);
+}
+.react-flow__minimap {
+  margin: 12px;
+  border: 1px solid var(--border);
+}
+.react-flow__minimap .minimap-file {
+  fill: var(--border);
+}
+.react-flow__minimap .minimap-todo {
+  fill: var(--todo);
+}
+.react-flow__minimap .minimap-in_progress {
+  fill: var(--in-progress);
+}
+.react-flow__minimap .minimap-done {
+  fill: var(--done);
+}
+.react-flow__minimap .minimap-on_hold {
+  fill: var(--on-hold);
+}
+.react-flow__minimap-mask {
+  fill: var(--minimap-mask);
+}
+.react-flow__handle.port {
+  width: 20px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+}
+.react-flow__handle.port::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border: 1.5px solid var(--arrow);
+  border-radius: 4px;
+  background: var(--panel);
+}
+.react-flow__handle.port:hover::after,
+.react-flow__handle.connectingfrom::after {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.connecting .function-box:hover {
+  border-color: var(--accent);
+}
+.react-flow .react-flow__resize-control.file-resize {
+  inset: auto 0 0 auto;
+  border: 0;
+  background: transparent;
+  translate: 0 0;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+}
+.file-resize::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--arrow);
+  border-bottom: 1.5px solid var(--arrow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
