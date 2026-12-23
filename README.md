@@ -8,7 +8,7 @@
 
 ![Functions inside file boxes, connected by arrows](docs/images/en/overview.png)
 
-**See at a glance what each function connects to**
+**See at a glance everything a function connects to**
 
 ![The login function is selected, and the arrows and functions connected to it stand out](docs/images/en/connections.png)
 
@@ -16,7 +16,7 @@
 <tr>
 <td align="center"><img src="docs/images/en/connect.png" alt="Drawing an arrow from one function to another"><br>Draw lines to connect</td>
 <td align="center"><img src="docs/images/en/status.png" alt="A menu with the statuses To do, In progress, Done and On hold"><br>Track progress</td>
-<td align="center"><img src="docs/images/en/library.png" alt="A list of the libraries a function uses"><br>See the libraries used</td>
+<td align="center"><img src="docs/images/en/library.png" alt="A list of libraries with the version of each"><br>Keep library versions</td>
 </tr>
 </table>
 

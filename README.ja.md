@@ -8,7 +8,7 @@
 
 ![ファイルの箱の中に関数が並び、矢印でつながっている画面](docs/images/ja/overview.png)
 
-**どの関数がどこにつながるか、ひと目でわかる**
+**どこまでつながっているか、ひと目でわかる**
 
 ![loginを選び、つながっている関数と矢印が強調された画面](docs/images/ja/connections.png)
 
@@ -16,7 +16,7 @@
 <tr>
 <td align="center"><img src="docs/images/ja/connect.png" alt="関数から別の関数へ矢印を引いているところ"><br>線を引いてつなぐ</td>
 <td align="center"><img src="docs/images/ja/status.png" alt="未着手、作業中、完了、保留から状態を選ぶメニュー"><br>進み具合を付ける</td>
-<td align="center"><img src="docs/images/ja/library.png" alt="関数が使うライブラリの一覧"><br>使うライブラリを見る</td>
+<td align="center"><img src="docs/images/ja/library.png" alt="ライブラリとバージョンの一覧"><br>ライブラリのバージョンを残す</td>
 </tr>
 </table>
 
