@@ -13,8 +13,17 @@ export function addFunction(fileId: string) {
   getState().create(id, (d) => ops.addFunction(d, id, fileId));
 }
 
+export function addNext(sourceId: string) {
+  const id = crypto.randomUUID();
+  getState().create(id, (d) => ops.addNext(d, id, crypto.randomUUID(), sourceId));
+}
+
 export function connect(sourceId: string, targetId: string) {
   getState().commit((d) => ops.addCall(d, crypto.randomUUID(), sourceId, targetId));
+}
+
+export function connectNext(sourceId: string, targetId: string) {
+  getState().commit((d) => ops.addStep(d, crypto.randomUUID(), sourceId, targetId));
 }
 
 export function remove(ids: Iterable<string>) {

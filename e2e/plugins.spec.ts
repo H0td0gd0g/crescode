@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { zip } from '../frontend/src/lib/zip';
-import { audit, expectSaved, fn, openProject, openSample, saved } from './helpers';
+import { audit, expectSaved, fn, openProject, openSample, saved, STATUS_BUTTON } from './helpers';
 
 test.describe.configure({ mode: 'default' }); // one after another: they share the plugin list
 
@@ -69,10 +69,10 @@ for (const theme of ['dark', 'light'] as const) {
 test('next functions follow the design and can be hidden', async ({ page }) => {
   await install(page, readFileSync(dist('next-functions')));
   await openSample(page, 'Next');
-  const marked = () => page.locator('[data-marked]').allInnerTexts().then((t) => t.map((s) => s.trim()).sort());
+  const marked = () => page.locator('[data-marked] span.font-mono').allInnerTexts().then((t) => t.map((s) => s.trim()).sort());
   // compare_hash calls nothing; touch_last_login waits for save_user, which is in progress.
   await expect.poll(marked).toEqual(['compare_hash']);
-  await fn(page, 'save_user').getByRole('button').click();
+  await fn(page, 'save_user').getByRole('button', { name: STATUS_BUTTON }).click();
   await page.getByRole('menuitemradio', { name: 'Done' }).click();
   await expect.poll(marked).toEqual(['compare_hash', 'touch_last_login']);
 

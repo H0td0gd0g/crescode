@@ -37,6 +37,8 @@ export interface Design {
   files: FileItem[];
   functions: FunctionItem[];
   calls: Call[];
+  /** The target runs after the source. Both are in the same file; several from one source are branches. */
+  steps: Call[];
 }
 
 export interface Project {
@@ -51,4 +53,4 @@ export interface ProjectSummary extends Project {
   counts: Record<Status, number>;
 }
 
-export const EMPTY_DESIGN: Design = { files: [], functions: [], calls: [] };
+export const EMPTY_DESIGN: Design = { files: [], functions: [], calls: [], steps: [] };

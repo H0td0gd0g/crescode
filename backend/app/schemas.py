@@ -99,11 +99,14 @@ class Design(Model):
     files: list[FileItem]
     functions: list[FunctionItem]
     calls: list[Call]
+    # What runs next inside one file. Designs saved before this existed have none.
+    steps: list[Call] = []
 
     @model_validator(mode="after")
     def references_resolve(self):
         files = {f.id for f in self.files}
         functions = {f.id for f in self.functions}
+        home = {f.id: f.file_id for f in self.functions}
         pairs = {(c.source_id, c.target_id) for c in self.calls}
         if (
             len(files) != len(self.files)
@@ -112,9 +115,18 @@ class Design(Model):
             or len(pairs) != len(self.calls)
             or any(f.file_id not in files for f in self.functions)
             or any(s not in functions or t not in functions for s, t in pairs)
+            or len({s.id for s in self.steps}) != len(self.steps)
+            or len({(s.source_id, s.target_id) for s in self.steps}) != len(self.steps)
+            or any(not self._is_step(s, home) for s in self.steps)
         ):
             raise ValueError("inconsistent design")
         return self
+
+    @staticmethod
+    def _is_step(step: Call, home: dict[UUID, UUID]) -> bool:
+        """Joins two different functions of the same file."""
+        a, b = step.source_id, step.target_id
+        return a != b and a in home and home[a] == home.get(b)
 
 
 class SaveDesign(Model):

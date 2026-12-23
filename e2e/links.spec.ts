@@ -20,7 +20,7 @@ for (const theme of ['dark', 'light'] as const) {
 
 test('a function brings out everything it leads to and everything that leads to it', async ({ page }) => {
   await openSample(page, 'Chain');
-  const linked = async () => (await page.locator('[data-linked]').allInnerTexts()).map((s) => s.trim()).sort();
+  const linked = async () => (await page.locator('[data-linked] span.font-mono').allInnerTexts()).map((s) => s.trim()).sort();
   await fn(page, 'login').click();
   await expect.poll(linked).toEqual(['compare_hash', 'find_user', 'hash_password', 'login', 'save_user', 'sign_token', 'touch_last_login']);
   await expect(page.locator('.direct-call')).toHaveCount(4);

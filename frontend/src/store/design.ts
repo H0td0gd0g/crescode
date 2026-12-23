@@ -43,7 +43,7 @@ export function soleSelection({ selection, design }: State): FileItem | Function
 }
 
 function existing(selection: Set<string>, design: Design) {
-  const ids = new Set([...design.files, ...design.functions, ...design.calls].map((i) => i.id));
+  const ids = new Set([...design.files, ...design.functions, ...design.calls, ...design.steps].map((i) => i.id));
   return new Set([...selection].filter((id) => ids.has(id)));
 }
 

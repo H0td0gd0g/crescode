@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { audit, fn, openProject, openSample } from './helpers';
+import { audit, fn, openProject, openSample, STATUS_BUTTON } from './helpers';
 
 for (const theme of ['dark', 'light'] as const) {
   for (const lang of ['ja', 'en'] as const) {
@@ -27,7 +27,7 @@ test('home opens, creates, renames and deletes projects', async ({ page, request
   const row = (name: string) => page.locator('tbody tr', { hasText: name });
 
   // Totals include an edit made a moment ago.
-  await fn(page, 'compare_hash').getByRole('button').click();
+  await fn(page, 'compare_hash').getByRole('button', { name: STATUS_BUTTON }).click();
   await page.getByRole('menuitemradio', { name: 'Done' }).click();
   await home.click();
   await expect(row('Home-main')).toContainText('5/10');

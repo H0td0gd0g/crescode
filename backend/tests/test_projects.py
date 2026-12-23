@@ -23,6 +23,7 @@ def make_design():
         "functions": [fn(a, "login", "todo"), fn(b, "検証", "on_hold")],
         "calls": [{"id": uid(), "sourceId": a, "targetId": b},
                   {"id": uid(), "sourceId": b, "targetId": b}],
+        "steps": [{"id": uid(), "sourceId": a, "targetId": b}],
     }
 
 
@@ -76,6 +77,22 @@ def test_invalid_designs_are_rejected(client):
         assert r.status_code == 422 and code(r) == "VALIDATION_FAILED"
 
 
+def test_steps_join_two_functions_of_one_file(client):
+    p = create(client)
+    twice, itself, elsewhere, dangling = (make_design() for _ in range(4))
+    twice["steps"].append({**twice["steps"][0], "id": uid()})
+    itself["steps"][0]["targetId"] = itself["steps"][0]["sourceId"]
+    dangling["steps"][0]["targetId"] = uid()
+    elsewhere["files"].append({**elsewhere["files"][0], "id": uid()})
+    elsewhere["functions"][1]["fileId"] = elsewhere["files"][1]["id"]
+    for design in (twice, itself, elsewhere, dangling):
+        assert save(client, p, design).status_code == 422
+    design = make_design()
+    del design["steps"]  # saved before steps existed
+    assert save(client, p, design).status_code == 200
+    assert client.get(f"/api/projects/{p['id']}").json()["design"]["steps"] == []
+
+
 def test_ids_of_another_project_cannot_be_taken(client):
     a, b, design = create(client, "A"), create(client, "B"), make_design()
     save(client, a, design)
@@ -99,6 +116,7 @@ def test_import_copies_the_design_with_new_ids(client):
     names = {f["id"]: f["name"] for f in got["functions"]}
     assert [(names[c["sourceId"]], names[c["targetId"]]) for c in got["calls"]] == [
         ("login", "検証"), ("検証", "検証")]
+    assert [(names[s["sourceId"]], names[s["targetId"]]) for s in got["steps"]] == [("login", "検証")]
     assert [f["status"] for f in got["functions"]] == ["todo", "on_hold"]
     assert client.get(f"/api/projects/{a['project']['id']}").json()["design"] == got
 

@@ -38,6 +38,14 @@ CREATE TABLE IF NOT EXISTS calls (
   target_id TEXT NOT NULL REFERENCES functions(id) ON DELETE CASCADE,
   UNIQUE (source_id, target_id)
 );
+CREATE TABLE IF NOT EXISTS steps (
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  source_id TEXT NOT NULL REFERENCES functions(id) ON DELETE CASCADE,
+  target_id TEXT NOT NULL REFERENCES functions(id) ON DELETE CASCADE,
+  UNIQUE (source_id, target_id)
+);
 CREATE TABLE IF NOT EXISTS plugins (
   id TEXT PRIMARY KEY,
   manifest TEXT NOT NULL,
@@ -63,6 +71,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE INDEX IF NOT EXISTS files_project ON files(project_id);
 CREATE INDEX IF NOT EXISTS functions_file ON functions(file_id);
 CREATE INDEX IF NOT EXISTS calls_project ON calls(project_id);
+CREATE INDEX IF NOT EXISTS steps_project ON steps(project_id);
 """
 
 

@@ -22,6 +22,9 @@ export const file = (page: Page, name: string) => page.locator('.react-flow__nod
 export const fn = (page: Page, name: string) =>
   page.locator('.react-flow__node-function').filter({ has: page.getByText(name, { exact: true }) });
 
+/** The button on a box that shows and changes the status, in either language. */
+export const STATUS_BUTTON = /^(Change status|状態を変更)/;
+
 export async function center(page: Page, target: ReturnType<typeof fn>, dx = 0, dy = 0) {
   const b = (await target.boundingBox())!;
   return { x: b.x + b.width / 2 + dx, y: b.y + b.height / 2 + dy };

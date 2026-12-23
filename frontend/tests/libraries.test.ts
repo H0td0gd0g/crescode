@@ -9,6 +9,7 @@ const design = (...functions: [string, string][][]): Design => ({
     apis: apis.map(([name, version], j) => ({ id: `${i}${j}`, name, version })), updatedAt: '2026-01-01T00:00:00.000Z',
   })),
   calls: [],
+  steps: [],
 });
 const versions = (d: Design) => d.functions.map((f) => f.apis.map((a) => a.version));
 

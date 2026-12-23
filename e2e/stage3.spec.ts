@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { audit, expectSaved, file, fn, openProject, openSample, saved } from './helpers';
+import { audit, expectSaved, file, fn, openProject, openSample, saved, STATUS_BUTTON } from './helpers';
 
 const names = (page: Page) => page.locator('tbody tr td:nth-child(2)').allTextContents();
 const go = (page: Page, view: string) => page.getByRole('navigation').getByRole('button', { name: view }).click();
@@ -142,7 +142,7 @@ test('long names stay inside the header, list and canvas', async ({ page, reques
   await importText(page, JSON.stringify(design));
   await expect(page.locator('.react-flow__node-function')).toHaveCount(1);
   await page.route('**/design', (r) => r.abort());
-  await page.locator('.react-flow__node-function').getByRole('button').click();
+  await page.locator('.react-flow__node-function').getByRole('button', { name: STATUS_BUTTON }).click();
   await page.getByRole('menuitemradio', { name: 'Done' }).click();
   await expect(page.getByRole('alert')).toBeVisible();
   const spill = () => page.evaluate(() => {

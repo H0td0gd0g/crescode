@@ -24,6 +24,7 @@ const design = (functions: FunctionItem[], calls: [string, string][] = [], files
   files: files.map((name, i) => ({ id: i ? `f${i}` : 'f', name, x: 0, y: 0, width: 1, height: 1 })),
   functions,
   calls: calls.map(([sourceId, targetId]) => ({ id: sourceId + targetId, sourceId, targetId })),
+  steps: [],
 });
 const param = (name: string, type = '', description = '') => ({ id: name, name, type, description });
 const python = (d: Design) => checkExport(load('skeleton-python').exports.python({ design: d }));

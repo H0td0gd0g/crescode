@@ -1,5 +1,6 @@
 import { FILE_HEIGHT, FILE_WIDTH, FN_TOP, PAD, fileAt, freeFilePosition, freeSlot, FN_HEIGHT, FN_WIDTH } from './geometry';
-import type { Design, FileItem, FunctionItem } from './types';
+import { chosenSize, layOutFile, makeRoom } from './layout';
+import type { Call, Design, FileItem, FunctionItem } from './types';
 
 /** Pure edits. Each returns the same object when nothing changed. */
 
@@ -65,6 +66,13 @@ export function updateFunction(design: Design, id: string, patch: Partial<Functi
   return { ...design, functions: design.functions.map((f) => (f.id === id ? next : f)) };
 }
 
+/** Steps stay inside one file, so they end when a function is deleted or moves to another file. */
+export function validSteps(steps: Call[], functions: FunctionItem[]): Call[] {
+  const home = new Map(functions.map((f) => [f.id, f.fileId]));
+  const kept = steps.filter((s) => home.has(s.sourceId) && home.get(s.sourceId) === home.get(s.targetId));
+  return kept.length === steps.length ? steps : kept;
+}
+
 export function remove(design: Design, ids: Set<string>): Design {
   const files = design.files.filter((f) => !ids.has(f.id));
   const functions = design.functions.filter((f) => !ids.has(f.id) && !ids.has(f.fileId));
@@ -72,16 +80,34 @@ export function remove(design: Design, ids: Set<string>): Design {
   const calls = design.calls.filter(
     (c) => !ids.has(c.id) && kept.has(c.sourceId) && kept.has(c.targetId),
   );
+  const steps = validSteps(design.steps, functions).filter((s) => !ids.has(s.id));
   const same =
     files.length === design.files.length &&
     functions.length === design.functions.length &&
-    calls.length === design.calls.length;
-  return same ? design : { files, functions, calls };
+    calls.length === design.calls.length &&
+    steps.length === design.steps.length;
+  return same ? design : { files, functions, calls, steps };
 }
 
 export function addCall(design: Design, id: string, sourceId: string, targetId: string): Design {
   if (design.calls.some((c) => c.sourceId === sourceId && c.targetId === targetId)) return design;
   return { ...design, calls: [...design.calls, { id, sourceId, targetId }] };
+}
+
+/** Says what runs next, and puts the file's functions in that order from top to bottom. */
+export function addStep(design: Design, id: string, sourceId: string, targetId: string, before = design): Design {
+  const step = { id, sourceId, targetId };
+  const known = design.steps.some((s) => s.sourceId === sourceId && s.targetId === targetId);
+  if (known || sourceId === targetId || !validSteps([step], design.functions).length) return design;
+  const fileId = design.functions.find((f) => f.id === sourceId)!.fileId;
+  const least = chosenSize(before, fileId);
+  return makeRoom(before, layOutFile({ ...design, steps: [...design.steps, step] }, fileId, least), fileId);
+}
+
+/** Adds a function that runs after another one. From the second on, each is a branch. */
+export function addNext(design: Design, id: string, stepId: string, sourceId: string): Design {
+  const source = design.functions.find((f) => f.id === sourceId);
+  return source ? addStep(addFunction(design, id, source.fileId), stepId, sourceId, id, design) : design;
 }
 
 export function resizeFile(design: Design, id: string, width: number, height: number): Design {
@@ -129,5 +155,5 @@ export function move(design: Design, positions: Map<string, Point>): Design {
     return { ...f, x: p.x, y: p.y };
   });
   if (!filesChanged && functions === design.functions) return design;
-  return { ...design, files: filesChanged ? files : design.files, functions };
+  return { ...design, files: filesChanged ? files : design.files, functions, steps: validSteps(design.steps, functions) };
 }

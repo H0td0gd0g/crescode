@@ -7,6 +7,8 @@ export const PAD = 12;
 export const GAP = 8;
 export const FILE_WIDTH = FN_WIDTH + PAD * 2;
 export const FILE_HEIGHT = FILE_HEADER + PAD * 2 + FN_HEIGHT;
+/** From the bottom of a function to the middle of the mark that says the flow branches there. */
+export const BRANCH_DROP = 26;
 export const FN_TOP = FILE_HEADER + PAD;
 
 interface Point {

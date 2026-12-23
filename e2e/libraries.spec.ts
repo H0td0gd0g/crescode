@@ -106,6 +106,7 @@ test('the icon on a box shows the libraries and opens the panel at them', async 
   for (const name of ['login', 'sign_token']) saved(design, name).apis = [{ id: crypto.randomUUID(), name: `${name}.lib`, version: '1.0' }];
   await page.request.put(`/api/projects/${p.id}/design`, { data: { revision: project.revision, design } });
   await page.reload();
+  await page.waitForTimeout(400); // the design is fitted to the screen
   const popup = page.getByRole('dialog');
   const row = page.locator('[data-panel]').getByRole('region', { name: 'Libraries' }).getByRole('textbox').first();
   // sign_token is on the right, where the panel would cover it, so the canvas moves.

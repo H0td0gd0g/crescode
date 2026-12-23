@@ -96,7 +96,7 @@ async function checkForChanges() {
   const { panel, selection } = useStore.getState();
   saved = latest.design;
   useStore.getState().open(latest.project, latest.design);
-  const ids = new Set([...latest.design.files, ...latest.design.functions, ...latest.design.calls].map((i) => i.id));
+  const ids = new Set([...latest.design.files, ...latest.design.functions, ...latest.design.calls, ...latest.design.steps].map((i) => i.id));
   useStore.setState({ panel, selection: new Set([...selection].filter((id) => ids.has(id))) });
 }
 

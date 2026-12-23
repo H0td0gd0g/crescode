@@ -73,6 +73,10 @@ export function toMarkdown(name: string, design: Design, t: TFunction): string {
       if (callers.length) {
         section(t('markdown.calledBy'), callers.map((c) => reference(c.sourceId)).join('\n'));
       }
+      const next = design.steps.filter((s) => s.sourceId === fn.id);
+      if (next.length) {
+        section(t('markdown.next'), next.map((s) => `- ${code(functions.get(s.targetId)!.name)}`).join('\n'));
+      }
       if (fn.checklist.length) {
         section(
           t('panel.checklist'),

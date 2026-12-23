@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { audit, center, drag, expectSaved, file, fn, openSample, saved } from './helpers';
+import { audit, center, drag, expectSaved, file, fn, openSample, saved, STATUS_BUTTON } from './helpers';
 
 for (const theme of ['dark', 'light'] as const) {
   for (const lang of ['ja', 'en'] as const) {
@@ -37,18 +37,18 @@ for (const theme of ['dark', 'light'] as const) {
       await shot('2-panel-filled');
       await file(page, 'db/users.py').click({ position: { x: 80, y: 16 } });
       await shot('3-file-panel');
-      await fn(page, 'sign_token').getByRole('button').click();
+      await fn(page, 'sign_token').getByRole('button', { name: STATUS_BUTTON }).click();
       await shot('4-status-menu');
       await page.keyboard.press('Escape');
       // Our own tooltips would end up behind the next box.
       await expect(page.locator('.react-flow__node [data-tip]')).toHaveCount(0);
-      await expect(fn(page, 'verify_token').getByRole('button').last()).toHaveAttribute('title', ja ? 'ライブラリ' : 'Libraries');
-      await fn(page, 'verify_token').getByRole('button').last().click();
+      await expect(fn(page, 'verify_token').locator('button').last()).toHaveAttribute('title', ja ? 'ライブラリ' : 'Libraries');
+      await fn(page, 'verify_token').locator('button').last().click();
       await expect(page.getByRole('dialog')).toContainText('jwt.decode');
       await shot('5-libraries');
       await page.keyboard.press('Escape');
       await expect(page.getByRole('dialog')).toHaveCount(0);
-      await expect(fn(page, 'sign_token').getByRole('button')).toHaveCount(1); // no icon without libraries
+      await expect(fn(page, 'sign_token').locator('button')).toHaveCount(1); // no icon without libraries
       expect(errors).toEqual([]);
     });
   }
@@ -107,7 +107,7 @@ test('status changes from the box and the context menu update every total', asyn
   await expect(header).toContainText('4/10');
   await expect(header).toContainText('40%');
   await expect(file(page, 'db/users.py')).toContainText('33%');
-  await fn(page, 'save_user').getByRole('button').click();
+  await fn(page, 'save_user').getByRole('button', { name: STATUS_BUTTON }).click();
   await expect(page.locator('aside')).toHaveCount(0); // the icon does not select the box
   await page.getByRole('menuitemradio', { name: 'Done' }).click();
   await expect(header).toContainText('5/10');

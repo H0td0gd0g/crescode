@@ -59,8 +59,11 @@
     "fileAria": "ファイル {{name}}",
     "functionAria": "関数 {{name}}",
     "callAria": "{{source}} から {{target}} への呼び出し",
+    "nextAria": "{{source}}の次に{{target}}が動く",
     "portOut": "ドラッグして呼び出し先につなぐ",
     "portIn": "ドラッグして呼び出し元につなぐ",
+    "portNext": "次に動く関数までドラッグ。何もない所で離すと、新しい関数を追加",
+    "branch": "分岐",
     "nodeHelp": "Enterで選択、Deleteで削除します。",
     "edgeHelp": "Enterで選択、Deleteで削除します。",
     "connectHint": "関数の右端の○を、呼び出す関数までドラッグすると矢印でつながります",
@@ -102,6 +105,8 @@
     "calledBy": "この関数を呼び出している関数",
     "callsAdd": "呼び出す関数を追加",
     "calledByAdd": "呼び出し元を追加",
+    "next": "次に動く関数",
+    "nextAdd": "次に動く関数を追加",
     "unlink": "「{{name}}」とのつながりを削除",
     "unlinkTip": "つながりを削除"
   },
@@ -134,6 +139,7 @@
     "openCanvas": "キャンバスを開く"
   },
   "markdown": {
+    "next": "次に動く関数",
     "calls": "呼び出し先",
     "calledBy": "呼び出し元"
   },

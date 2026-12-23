@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectSaved, fn, openSample, saved } from './helpers';
+import { expectSaved, fn, openSample, saved, STATUS_BUTTON } from './helpers';
 
 /** What an editor extension does. */
 async function setStatus(page: Page, projectId: string, name: string, status: string) {
@@ -7,7 +7,7 @@ async function setStatus(page: Page, projectId: string, name: string, status: st
   const response = await page.request.patch(`/api/projects/${projectId}/functions/${saved(design, name).id}`, { data: { status } });
   expect(response.ok()).toBe(true);
 }
-const statusOf = (page: Page, name: string) => fn(page, name).getByRole('button');
+const statusOf = (page: Page, name: string) => fn(page, name).getByRole('button', { name: STATUS_BUTTON });
 const rename = async (page: Page, from: string, to: string) => {
   await fn(page, from).getByText(from).dblclick();
   await page.keyboard.type(to);

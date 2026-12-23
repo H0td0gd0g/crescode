@@ -54,11 +54,12 @@ def read_design(db: sqlite3.Connection, project_id: str) -> Design:
         files=rows("SELECT * FROM files WHERE project_id = ? ORDER BY position", hidden),
         functions=functions,
         calls=rows("SELECT * FROM calls WHERE project_id = ? ORDER BY position", hidden),
+        steps=rows("SELECT * FROM steps WHERE project_id = ? ORDER BY position", hidden),
     )
 
 
 def write_design(db: sqlite3.Connection, project_id: str, design: Design) -> None:
-    # Deleting files cascades to functions and then to calls.
+    # Deleting files cascades to functions and then to calls and steps.
     db.execute("DELETE FROM files WHERE project_id = ?", (project_id,))
     db.executemany(
         "INSERT INTO files (id, project_id, position, name, x, y, width, height) "
@@ -81,13 +82,14 @@ def write_design(db: sqlite3.Connection, project_id: str, design: Design) -> Non
             for i, f in enumerate(design.functions)
         ],
     )
-    db.executemany(
-        "INSERT INTO calls (id, project_id, position, source_id, target_id) VALUES (?,?,?,?,?)",
-        [
-            (str(c.id), project_id, i, str(c.source_id), str(c.target_id))
-            for i, c in enumerate(design.calls)
-        ],
-    )
+    for table, arrows in (("calls", design.calls), ("steps", design.steps)):
+        db.executemany(
+            f"INSERT INTO {table} (id, project_id, position, source_id, target_id) VALUES (?,?,?,?,?)",
+            [
+                (str(a.id), project_id, i, str(a.source_id), str(a.target_id))
+                for i, a in enumerate(arrows)
+            ],
+        )
 
 
 @router.get("")
@@ -126,9 +128,9 @@ def with_new_ids(design: Design) -> Design:
         fn.id, fn.file_id = ids[fn.id], ids[fn.file_id]
         for item in [*fn.params, *fn.apis, *fn.checklist]:
             item.id = uuid4()
-    for call in copy.calls:
-        call.id = uuid4()
-        call.source_id, call.target_id = ids[call.source_id], ids[call.target_id]
+    for arrow in [*copy.calls, *copy.steps]:
+        arrow.id = uuid4()
+        arrow.source_id, arrow.target_id = ids[arrow.source_id], ids[arrow.target_id]
     return copy
 
 

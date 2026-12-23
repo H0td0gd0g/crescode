@@ -16,23 +16,31 @@ import { findChain } from '../lib/chain';
 import { fileRect, FN_HEIGHT, FN_WIDTH, FILE_WIDTH, minFileSize } from '../lib/geometry';
 import { dropFile, move, updateFunction } from '../lib/operations';
 import { progress } from '../lib/progress';
+import { routeSteps } from '../lib/stepPath';
 import type { Design } from '../lib/types';
 import { PANEL_WIDTH } from '../panel/Panel';
 import { soleSelection, useStore } from '../store/design';
 import { Button } from '../ui/Button';
 import { Menu, MenuItem, StatusChoices } from '../ui/Menu';
-import { addFile, addFunction, connect, remove } from './actions';
+import { addFile, addFunction, addNext, connect, connectNext, remove } from './actions';
 import { ArrowMarkers, CallEdge, type CallEdgeType } from './CallEdge';
+import { StepEdge, type StepEdgeType } from './StepEdge';
 import { FileNode, type FileNodeType } from './FileNode';
-import { BoxMenuContext, FunctionNode, libraries, LinkedContext, type FunctionNodeType } from './FunctionNode';
+import { BoxMenuContext, FunctionNode, libraries, LinkedContext, NEXT, type FunctionNodeType } from './FunctionNode';
 import { Toolbar } from './Toolbar';
 
 type CanvasNode = FileNodeType | FunctionNodeType;
+type CanvasEdge = CallEdgeType | StepEdgeType;
 type ContextMenu = { x: number; y: number; kind: 'pane' | 'file' | 'function' | 'call' | 'status' | 'libraries'; id: string };
 
 const nodeTypes = { file: FileNode, function: FunctionNode };
-const edgeTypes = { call: CallEdge };
+const edgeTypes = { call: CallEdge, next: StepEdge };
 const FIT = { padding: 0.12, maxZoom: 1, duration: 150 };
+
+function pointOf(event: MouseEvent | TouchEvent) {
+  const { clientX: x, clientY: y } = 'changedTouches' in event ? event.changedTouches[0] : event;
+  return { x, y };
+}
 
 function buildNodes(design: Design, selection: Set<string>, t: ReturnType<typeof useTranslation>['t']): CanvasNode[] {
   const files = design.files.map((file): FileNodeType => {
@@ -66,7 +74,7 @@ function buildNodes(design: Design, selection: Set<string>, t: ReturnType<typeof
       zIndex: 2,
       selected: selection.has(fn.id),
       ariaLabel: t('canvas.functionAria', { name: fn.name }),
-      data: { fn },
+      data: { fn, nextCount: design.steps.filter((s) => s.sourceId === fn.id).length },
     }),
   );
   return [...files, ...functions];
@@ -74,7 +82,7 @@ function buildNodes(design: Design, selection: Set<string>, t: ReturnType<typeof
 
 function CanvasView() {
   const { t } = useTranslation();
-  const flow = useReactFlow<CanvasNode, CallEdgeType>();
+  const flow = useReactFlow<CanvasNode, CanvasEdge>();
   const area = useRef<HTMLDivElement>(null);
   const { design, selection, select, commit, edit } = useStore();
   const projectId = useStore((s) => s.project?.id);
@@ -100,15 +108,54 @@ function CanvasView() {
 
   // Selecting or pointing at a function or an arrow brings out everything connected to it, however far.
   const chain = useMemo(() => {
-    const chosen = findChain(design.calls, selection);
-    return chosen.direct.size || !hovered ? chosen : findChain(design.calls, new Set([hovered]));
-  }, [design.calls, selection, hovered]);
+    // Calls and steps are followed apart: what a later step calls is not part of this function's calls.
+    const find = (ids: Set<string>) => {
+      const [calls, steps] = [design.calls, design.steps].map((arrows) => findChain(arrows, ids));
+      return {
+        direct: new Set([...calls.direct, ...steps.direct]),
+        further: new Set([...calls.further, ...steps.further]),
+        functions: new Set([...calls.functions, ...steps.functions]),
+      };
+    };
+    const chosen = find(selection);
+    return chosen.direct.size || !hovered ? chosen : find(new Set([hovered]));
+  }, [design.calls, design.steps, selection, hovered]);
 
   const edges = useMemo(() => {
     const functions = new Map(design.functions.map((f) => [f.id, f]));
     const frames = design.files.map((f) => ({ id: f.id, ...fileRect(f, design) }));
     const pairs = new Set(design.calls.map((c) => c.sourceId + c.targetId));
-    return design.calls.map((c, index): CallEdgeType => {
+    const strength = (id: string) =>
+      chain.direct.has(id) ? 'direct' : chain.further.has(id) ? 'further' : chain.direct.size ? 'dimmed' : undefined;
+    const flows = new Map(
+      design.files.map((file) => {
+        const boxes = design.functions.filter((f) => f.fileId === file.id);
+        const inside = design.steps.filter((s) => functions.get(s.sourceId)?.fileId === file.id);
+        return [file.id, { boxes, steps: inside, routes: routeSteps(boxes, inside) }];
+      }),
+    );
+    const steps = design.steps.map((s): StepEdgeType => {
+      const source = functions.get(s.sourceId)!;
+      const flow = flows.get(source.fileId)!;
+      return {
+        id: s.id,
+        type: 'next',
+        source: s.sourceId,
+        sourceHandle: NEXT,
+        target: s.targetId,
+        zIndex: 1,
+        selected: selection.has(s.id),
+        ariaLabel: t('canvas.nextAria', { source: source.name, target: functions.get(s.targetId)!.name }),
+        data: {
+          points: flow.routes.get(s.id)!,
+          joins: flow.steps.some((o) => o.id !== s.id && o.targetId === s.targetId),
+          boxes: flow.boxes,
+          steps: flow.steps,
+          strength: strength(s.id),
+        },
+      };
+    });
+    const calls = design.calls.map((c, index): CallEdgeType => {
       const source = functions.get(c.sourceId)!;
       const target = functions.get(c.targetId)!;
       const mutual = c.sourceId !== c.targetId && pairs.has(c.targetId + c.sourceId);
@@ -127,10 +174,11 @@ function CanvasView() {
           shift: mutual ? (c.sourceId < c.targetId ? 6 : -6) : 0,
           lane: index % 5,
           obstacles: frames.filter((f) => f.id !== source.fileId && f.id !== target.fileId),
-          strength: chain.direct.has(c.id) ? 'direct' : chain.further.has(c.id) ? 'further' : chain.direct.size ? 'dimmed' : undefined,
+          strength: strength(c.id),
         },
       };
     });
+    return [...calls, ...steps];
   }, [design, selection, chain, t]);
 
   const onSelect = (changes: { id: string; selected: boolean }[]) => {
@@ -264,18 +312,26 @@ function CanvasView() {
       ),
     );
 
+  const startedAt = useRef<{ handle: string | null; x: number; y: number } | null>(null);
   const onConnectEnd: OnConnectEnd = (event, state) => {
     setConnecting(false);
     if (state.isValid || !state.fromNode) return;
     // Dropping anywhere on a box counts, not only on its port.
-    const point = 'changedTouches' in event ? event.changedTouches[0] : event;
-    const target = document
-      .elementFromPoint(point.clientX, point.clientY)
-      ?.closest('.react-flow__node-function')
-      ?.getAttribute('data-id');
+    const point = pointOf(event);
+    const under = document.elementFromPoint(point.x, point.y);
+    const target = under?.closest('.react-flow__node-function')?.getAttribute('data-id');
     const from = state.fromNode.id;
+    if (!target && state.fromHandle?.id === NEXT) {
+      // Dropped on an empty spot: what runs next does not exist yet. A click or a slip of the mouse is not a drop.
+      const start = startedAt.current!;
+      const file = under?.closest('.react-flow__node-file')?.getAttribute('data-id');
+      const isEmpty = under?.closest('.react-flow__pane') || file === design.functions.find((f) => f.id === from)?.fileId;
+      if (isEmpty && Math.hypot(point.x - start.x, point.y - start.y) > 24) addNext(from);
+      return;
+    }
     if (!target || target === from) return;
-    if (state.fromHandle?.type === 'target') connect(target, from);
+    if (state.fromHandle?.id === NEXT) connectNext(from, target);
+    else if (state.fromHandle?.type === 'target') connect(target, from);
     else connect(from, target);
   };
 
@@ -313,7 +369,7 @@ function CanvasView() {
         <ArrowMarkers />
         <BoxMenuContext value={openBoxMenu}>
         <LinkedContext value={chain.functions}>
-        <ReactFlow<CanvasNode, CallEdgeType>
+        <ReactFlow<CanvasNode, CanvasEdge>
           aria-label={t('canvas.label')}
           ariaLabelConfig={aria}
           nodes={nodes}
@@ -336,8 +392,11 @@ function CanvasView() {
           onEdgeMouseEnter={(_, edge) => setHovered(edge.id)}
           onEdgeMouseLeave={() => setHovered(null)}
           onNodeDoubleClick={(_, node) => edit(node.id)}
-          onConnectStart={() => setConnecting(true)}
-          onConnect={({ source, target }) => connect(source, target)}
+          onConnectStart={(event, { handleId }) => {
+            startedAt.current = { handle: handleId, ...pointOf(event) };
+            setConnecting(true);
+          }}
+          onConnect={({ source, target }) => (startedAt.current?.handle === NEXT ? connectNext : connect)(source, target)}
           onConnectEnd={onConnectEnd}
           onPaneContextMenu={(event) => openMenu(event, 'pane')}
           onNodeContextMenu={(event, node) => openMenu(event, node.type, node.id)}
@@ -366,7 +425,7 @@ function CanvasView() {
         </ReactFlow>
         </LinkedContext>
         </BoxMenuContext>
-        {design.functions.length > 1 && design.calls.length === 0 && (
+        {design.functions.length > 1 && design.calls.length === 0 && design.steps.length === 0 && (
           <p className="pointer-events-none absolute inset-x-0 bottom-4 mx-auto w-fit rounded-sm border border-border bg-panel px-3 py-1.5">
             {t('canvas.connectHint')}
           </p>

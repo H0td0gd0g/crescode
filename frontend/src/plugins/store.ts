@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { api, ApiError } from '../lib/api';
 import { download, downloadText } from '../lib/download';
 import { zip } from '../lib/zip';
+import { validSteps } from '../lib/operations';
 import { useStore } from '../store/design';
 import { checkExport, checkMarks, dateChanges } from './results';
 import { runPlugin } from './run';
@@ -74,9 +75,13 @@ export async function runExport(plugin: Plugin, name: string): Promise<string | 
 /** Applies a design made by the plugin, as one step that undo takes back. */
 export async function runCommand(plugin: Plugin, name: string) {
   const { design: before, project } = useStore.getState();
-  const after = await api.checkDesign(await runPlugin(plugin, 'commands', name)).catch((error) => {
+  const made = await runPlugin(plugin, 'commands', name);
+  const checked = await api.checkDesign(made).catch((error) => {
     throw error instanceof ApiError && error.code === 'VALIDATION_FAILED' ? new ApiError('PLUGIN_FAILED') : error;
   });
+  // Plugins written before steps existed leave them out. That must not delete them.
+  const knowsSteps = 'steps' in (made as object);
+  const after = knowsSteps ? checked : { ...checked, steps: validSteps(before.steps, checked.functions) };
   const now = useStore.getState();
   // The answer describes the design as it was, so it must not overwrite a newer edit.
   if (now.design !== before || now.project?.id !== project?.id) throw new ApiError('DESIGN_CHANGED');

@@ -2,6 +2,7 @@ import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
 import { Package } from 'lucide-react';
 import { createContext, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BRANCH_DROP, FN_HEIGHT } from '../lib/geometry';
 import type { FunctionItem } from '../lib/types';
 import { useIsMarked } from '../plugins/MarkSwitches';
 import { IconButton } from '../ui/Button';
@@ -17,7 +18,10 @@ export const libraries = (fn: FunctionItem) => fn.apis.filter((api) => api.name.
 /** Functions along the highlighted arrows. Empty when nothing is highlighted. */
 export const LinkedContext = createContext<ReadonlySet<string>>(new Set());
 
-export type FunctionNodeType = Node<{ fn: FunctionItem }, 'function'>;
+/** The port at the bottom, for what runs next. */
+export const NEXT = 'next';
+
+export type FunctionNodeType = Node<{ fn: FunctionItem; nextCount: number }, 'function'>;
 
 export function FunctionNode({ id, data, selected }: NodeProps<FunctionNodeType>) {
   const { t } = useTranslation();
@@ -26,12 +30,13 @@ export function FunctionNode({ id, data, selected }: NodeProps<FunctionNodeType>
   const chain = useContext(LinkedContext);
   const linked = chain.has(id);
   const unrelated = chain.size > 0 && !linked && !selected;
+  const branches = data.nextCount > 1;
   const status = t(`status.${data.fn.status}`);
   return (
     <div
       data-marked={marked || undefined}
       data-linked={linked || undefined}
-      className={`function-box flex h-full items-center gap-1 rounded-sm border bg-panel pr-3 pl-2.5 transition-colors ${selected ? 'border-accent outline outline-accent' : linked ? 'border-accent' : marked ? 'border-text' : 'border-border'} ${unrelated ? 'text-sub' : ''}`}
+      className={`function-box relative flex h-full items-center gap-1 rounded-sm border bg-panel pr-3 pl-2.5 transition-colors ${selected ? 'border-accent outline outline-accent' : linked ? 'border-accent' : marked ? 'border-text' : 'border-border'} ${unrelated ? 'text-sub' : ''}`}
     >
       <Handle type="target" position={Position.Left} className="port" aria-label={t('canvas.portIn')} title={t('canvas.portIn')} />
       <button
@@ -65,6 +70,12 @@ export function FunctionNode({ id, data, selected }: NodeProps<FunctionNodeType>
         />
       )}
       <Handle type="source" position={Position.Right} className="port" aria-label={t('canvas.portOut')} title={t('canvas.portOut')} />
+      {branches && (
+        <div aria-hidden className={`branch-mark ${unrelated ? 'opacity-25' : ''} ${linked || selected ? 'text-accent' : ''}`} style={{ top: FN_HEIGHT - 1 + BRANCH_DROP }}>
+          <span>{t('canvas.branch')}</span>
+        </div>
+      )}
+      <Handle id={NEXT} type="source" position={Position.Bottom} className="port next-port" aria-label={t('canvas.portNext')} title={t('canvas.portNext')} />
     </div>
   );
 }

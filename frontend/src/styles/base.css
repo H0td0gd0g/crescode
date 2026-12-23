@@ -137,6 +137,11 @@ button:not(:disabled) {
   outline-offset: 2px;
   border-radius: 4px;
 }
+/* What runs next stands out from what is called. */
+.react-flow__edge-next {
+  --xy-edge-stroke: var(--text);
+  --xy-edge-stroke-width: 2;
+}
 .react-flow__edge.selected .react-flow__edge-path {
   stroke-width: 2;
 }
@@ -192,6 +197,38 @@ button:not(:disabled) {
   border: 1.5px solid var(--arrow);
   border-radius: 5px;
   background: var(--panel);
+}
+.react-flow__handle.next-port {
+  width: 32px;
+  height: 16px;
+}
+/* Keeps the lower half of the port above a box right below it. */
+.react-flow__node-function:hover {
+  z-index: 3 !important;
+}
+/* The diamond of a flowchart, where one function leads to several. */
+.branch-mark {
+  position: absolute;
+  left: 50%;
+  color: var(--text);
+  font-size: 12px;
+  pointer-events: none;
+}
+.branch-mark::before {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  background: var(--panel);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.branch-mark span {
+  position: absolute;
+  top: 5px;
+  left: 12px;
+  line-height: 16px;
+  white-space: nowrap;
 }
 .react-flow__handle.port:hover::after,
 .react-flow__handle.connectingfrom::after {

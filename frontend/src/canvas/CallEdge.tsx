@@ -2,8 +2,10 @@ import { BaseEdge, useInternalNode, type Edge, type EdgeProps } from '@xyflow/re
 import { callPath, type Rect } from '../lib/callPath';
 import { FN_HEIGHT, FN_WIDTH } from '../lib/geometry';
 
+export type Strength = 'direct' | 'further' | 'dimmed';
+
 export type CallEdgeType = Edge<
-  { shift: number; lane: number; obstacles: Rect[]; strength?: 'direct' | 'further' | 'dimmed' },
+  { shift: number; lane: number; obstacles: Rect[]; strength?: Strength },
   'call'
 >;
 
@@ -32,9 +34,9 @@ export function ArrowMarkers() {
   return (
     <svg aria-hidden className="absolute size-0">
       <defs>
-        {(['arrow', 'arrow-selected'] as const).map((id) => (
+        {(['arrow', 'arrow-next', 'arrow-selected'] as const).map((id) => (
           <marker key={id} id={id} viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
-            <path d="M0 0 8 4 0 8z" className={id === 'arrow' ? 'fill-(--arrow)' : 'fill-accent'} />
+            <path d="M0 0 8 4 0 8z" className={{ arrow: 'fill-(--arrow)', 'arrow-next': 'fill-text', 'arrow-selected': 'fill-accent' }[id]} />
           </marker>
         ))}
       </defs>

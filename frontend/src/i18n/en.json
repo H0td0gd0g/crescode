@@ -59,8 +59,11 @@
     "fileAria": "File {{name}}",
     "functionAria": "Function {{name}}",
     "callAria": "{{source}} calls {{target}}",
+    "nextAria": "{{target}} runs after {{source}}",
     "portOut": "Drag to the function this calls",
     "portIn": "Drag to the function that calls this",
+    "portNext": "Drag to the function that runs next, or to an empty spot to add one",
+    "branch": "Branch",
     "nodeHelp": "Press Enter to select, Delete to remove.",
     "edgeHelp": "Press Enter to select, Delete to remove.",
     "connectHint": "To connect functions, drag from the circle on the right of one to the function it calls",
@@ -102,6 +105,8 @@
     "calledBy": "Called by",
     "callsAdd": "Add a function it calls",
     "calledByAdd": "Add a caller",
+    "next": "Runs next",
+    "nextAdd": "Add what runs next",
     "unlink": "Remove the connection to {{name}}",
     "unlinkTip": "Remove connection"
   },
@@ -134,6 +139,7 @@
     "openCanvas": "Open canvas"
   },
   "markdown": {
+    "next": "Runs next",
     "calls": "Calls",
     "calledBy": "Called by"
   },

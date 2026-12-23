@@ -17,6 +17,8 @@ To remove the icon, run `scripts/desktop.sh uninstall`. Your designs are kept.
 | Add a file | Double-click an empty spot |
 | Add a function | Click "+" on the file |
 | Draw an arrow | Drag from the circle on the right of a function to the function it calls |
+| Show what runs in what order in a file | Drag from the circle under a function to the one that runs next. A second arrow makes a branch |
+| Add a new function that runs next | Drag from the circle under a function to an empty spot |
 | See everything a function is connected to | Click the function. Thick arrows are direct, thin ones lead further |
 | Change a status | Click the icon on the left of the function |
 | Note a library and its version | Click a function and add them under "Libraries" on the right |
