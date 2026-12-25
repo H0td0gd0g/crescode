@@ -1,6 +1,6 @@
 import dagre from '@dagrejs/dagre';
 import { placeFlow } from './flow';
-import { FILE_HEIGHT, FILE_WIDTH, FN_HEIGHT, FN_TOP, FN_WIDTH, GAP, PAD, fileRect } from './geometry';
+import { FILE_HEIGHT, FILE_WIDTH, FN_TOP, GAP, PAD, fileRect, sizeOf } from './geometry';
 import type { Design, FunctionItem } from './types';
 
 const ROW_WIDTH = 1200;
@@ -38,28 +38,29 @@ export function layOutFile(design: Design, fileId: string, least = { width: FILE
   const steps = design.steps.filter((s) => inside.has(s.sourceId) && inside.has(s.targetId));
   const inFlow = new Set(steps.flatMap((s) => [s.sourceId, s.targetId]));
   const at = new Map<string, { x: number; y: number }>();
+  const sizes = new Map(members.map((f) => [f.id, sizeOf(f)]));
+  const bottom = (id: string) => at.get(id)!.y + sizes.get(id)!.height;
   const side = steps.length ? FLOW_SIDE : PAD;
   let y = FN_TOP;
   let below = PAD;
   if (steps.length) {
-    const flow = placeFlow(members.filter((f) => inFlow.has(f.id)).map((f) => f.id), steps);
+    const flow = placeFlow(members.filter((f) => inFlow.has(f.id)).map((f) => f.id), steps, (id) => sizes.get(id)!);
     // A loop back to the first function needs room for its arrow below the name of the file.
     if (flow.loops.some((l) => flow.at.get(l.targetId)!.y === 0)) y += LOOP_ROOM;
     for (const [id, p] of flow.at) at.set(id, { x: side + p.x, y: y + p.y });
-    const lowest = Math.max(...[...at.values()].map((p) => p.y));
+    const lowest = Math.max(...[...at.keys()].map(bottom));
     // Arrows that go back up from the last function turn below it, under the branch mark if there are several.
-    const back = flow.loops.filter((l) => at.get(l.sourceId)!.y === lowest).map((l) => l.sourceId);
+    const back = flow.loops.filter((l) => bottom(l.sourceId) === lowest).map((l) => l.sourceId);
     if (back.length) below = back.some((id) => steps.filter((s) => s.sourceId === id).length > 1) ? BRANCH_ROOM : LOOP_ROOM;
-    y = lowest + FN_HEIGHT + Math.max(FLOW_GAP, below);
+    y = lowest + Math.max(FLOW_GAP, below);
   }
   for (const f of members) {
     if (inFlow.has(f.id)) continue;
     at.set(f.id, { x: side, y });
-    y += FN_HEIGHT + GAP;
+    y += sizes.get(f.id)!.height + GAP;
   }
-  const spots = [...at.values()];
-  const width = Math.max(least.width, ...spots.map((p) => p.x + FN_WIDTH + side));
-  const height = Math.max(least.height, ...spots.map((p) => p.y + FN_HEIGHT + below));
+  const width = Math.max(least.width, ...[...at].map(([id, p]) => p.x + sizes.get(id)!.width + side));
+  const height = Math.max(least.height, ...[...at.keys()].map((id) => bottom(id) + below));
   return {
     ...design,
     files: design.files.map((f) => (f.id === fileId ? { ...f, width, height } : f)),

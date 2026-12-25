@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { audit, drag, expectSaved, fn } from './helpers';
+import { audit, drag, expectSaved, fn, openSample } from './helpers';
 
 const api = (page: Page, name: string) =>
   page.locator('.react-flow__node-api').filter({ has: page.getByText(name, { exact: true }) });
@@ -85,12 +85,16 @@ for (const [lang, theme] of [['ja', 'dark'], ['en', 'light']] as const) {
 
     await toolbar.getByRole('button', { name: t.back }).click();
     await expect(page.locator('[data-panel]').getByRole('region', { name: t.order }).getByRole('listitem')).toHaveCount(4);
+    // The order is seen without opening anything.
+    const picture = fn(page, 'WinMain').locator('[data-sequence]');
+    for (const n of ['CreateFileW', 'ReadFile', 'GetLastError', 'CloseHandle']) await expect(picture.getByText(n, { exact: true })).toBeVisible();
+    await expect(picture.locator('path')).toHaveCount(4);
     await page.waitForTimeout(400);
     await page.screenshot({ path: `shots/sequence-${lang}-${theme}-2-overview.png` });
     expect(await audit(page)).toEqual([]);
 
     await page.reload();
-    await page.locator('.react-flow__node-function').getByRole('button', { name: t.open }).click();
+    await picture.getByText('ReadFile').dblclick();
     await expect(page.locator('.react-flow__edge')).toHaveCount(4);
   });
 }
@@ -139,4 +143,26 @@ test('a plain project offers no API order', async ({ page }) => {
   await fn(page, 'WinMain').click();
   await expect(page.locator('[data-panel]')).toBeVisible();
   await expect(page.getByRole('button', { name: /API order/ })).toHaveCount(0);
+});
+
+test('an existing project can be switched to Win32 API', async ({ page }) => {
+  await openSample(page, 'Switch');
+  await expect(page.getByRole('button', { name: /API order/ })).toHaveCount(0);
+  await page.locator('header button[aria-haspopup=menu]').first().click();
+  await page.getByRole('menuitem', { name: 'Change name and type' }).click();
+  await page.getByRole('radio', { name: /^Win32 API/ }).check();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await fn(page, 'login').getByRole('button', { name: 'Open the API order of login' }).click();
+  const add = page.getByRole('toolbar').getByRole('button', { name: 'Add API', exact: true });
+  for (const n of ['CreateFileW', 'CloseHandle']) {
+    await add.click();
+    await name(page, n);
+  }
+  await page.getByRole('button', { name: 'Back to overview' }).click();
+  await expect(fn(page, 'login').locator('[data-sequence]')).toContainText('CloseHandle');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'shots/sequence-switched.png' });
+  // The functions below made room.
+  const [a, b] = [(await fn(page, 'login').boundingBox())!, (await fn(page, 'verify_token').boundingBox())!];
+  expect(b.y).toBeGreaterThanOrEqual(a.y + a.height);
 });

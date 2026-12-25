@@ -18,7 +18,7 @@
     "menu": "Switch or manage projects",
     "untitled": "Untitled project",
     "new": "New project",
-    "rename": "Rename project",
+    "rename": "Change name and type",
     "delete": "Delete project",
     "name": "Project name",
     "updated": "Updated {{date}}",
@@ -88,7 +88,8 @@
     "canvas": "Order of the APIs {{name}} calls",
     "port": "Drag to the API called next, or to an empty spot to add one",
     "empty": "No APIs yet",
-    "hint": "Drag from the circle at the bottom to add the API called next"
+    "hint": "Drag from the circle at the bottom to add the API called next",
+    "openTip": "Double-click to open the API order"
   },
   "status": {
     "label": "Status",

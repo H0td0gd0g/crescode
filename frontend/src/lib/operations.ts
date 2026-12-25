@@ -1,4 +1,4 @@
-import { FILE_HEIGHT, FILE_WIDTH, FN_TOP, PAD, fileAt, freeFilePosition, freeSlot, FN_HEIGHT, FN_WIDTH } from './geometry';
+import { FILE_HEIGHT, FILE_WIDTH, FN_TOP, PAD, fileAt, freeFilePosition, freeSlot, sizeOf } from './geometry';
 import { chosenSize, layOutFile, makeRoom } from './layout';
 import { EMPTY_SEQUENCE, type Call, type Design, type FileItem, type FunctionItem } from './types';
 
@@ -124,8 +124,8 @@ export function dropFile(design: Design, fn: FunctionItem, position: Point) {
   return (
     parent &&
     fileAt(design, {
-      x: parent.x + position.x + FN_WIDTH / 2,
-      y: parent.y + position.y + FN_HEIGHT / 2,
+      x: parent.x + position.x + sizeOf(fn).width / 2,
+      y: parent.y + position.y + sizeOf(fn).height / 2,
     })
   );
 }
@@ -142,6 +142,7 @@ export function move(design: Design, positions: Map<string, Point>): Design {
     const slot = freeSlot(
       functions.filter((f) => f.fileId === target.id && f.id !== fn.id),
       { x: parent.x + position.x - target.x, y: parent.y + position.y - target.y },
+      sizeOf(fn),
     );
     if (target.id === fn.fileId && slot.x === fn.x && slot.y === fn.y) continue;
     const moved = { ...fn, ...slot, fileId: target.id };

@@ -1,4 +1,5 @@
-import { byPosition, FILE_HEIGHT, FILE_WIDTH } from './geometry';
+import { byPosition, FILE_HEIGHT, FILE_WIDTH, sizeOf } from './geometry';
+import { chosenSize, layOutFile, makeRoom } from './layout';
 import * as ops from './operations';
 import { EMPTY_SEQUENCE, type ApiCall, type Call, type Design, type FunctionItem } from './types';
 
@@ -27,7 +28,25 @@ export function editSequence(design: Design, functionId: string, edit: (inside: 
   const after = edit(before);
   if (after === before) return design;
   const apis = after.functions.map(({ id, name, x, y }): ApiCall => ({ id, name, x, y }));
-  return ops.updateFunction(design, functionId, { sequence: { apis, steps: after.steps } });
+  return refit(design, ops.updateFunction(design, functionId, { sequence: { apis, steps: after.steps } }), fn);
+}
+
+/** The box of a function grows and shrinks with its APIs. What is around it makes room. */
+function refit(before: Design, after: Design, old: FunctionItem): Design {
+  const [was, now] = [sizeOf(old), sizeOf(after.functions.find((f) => f.id === old.id)!)];
+  const [wider, taller] = [now.width - was.width, now.height - was.height];
+  if (!wider && !taller) return after;
+  const inFile = new Set(after.functions.filter((f) => f.fileId === old.fileId).map((f) => f.id));
+  if (after.steps.some((s) => inFile.has(s.sourceId))) {
+    return makeRoom(before, layOutFile(after, old.fileId, chosenSize(before, old.fileId)), old.fileId);
+  }
+  const functions = after.functions.map((f) => {
+    if (!inFile.has(f.id) || f.id === old.id) return f;
+    if (taller > 0 && f.y >= old.y + was.height) return { ...f, y: f.y + taller };
+    if (wider > 0 && f.x >= old.x + was.width) return { ...f, x: f.x + wider };
+    return f;
+  });
+  return makeRoom(before, { ...after, functions }, old.fileId);
 }
 
 /** The function that holds one of these APIs or the arrows between them. */

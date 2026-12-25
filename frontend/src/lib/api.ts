@@ -83,7 +83,7 @@ export const api = {
   list: () => request<ProjectSummary[]>('/projects'),
   get: (id: string) => request<{ project: Project; design: Design }>(`/projects/${id}`),
   create: (name: string, kind: Kind) => request<Project>('/projects', 'POST', { name, kind }),
-  rename: (id: string, name: string) => request<Project>(`/projects/${id}`, 'PATCH', { name }),
+  change: (id: string, name: string, kind: Kind) => request<Project>(`/projects/${id}`, 'PATCH', { name, kind }),
   remove: (id: string) => request<void>(`/projects/${id}`, 'DELETE'),
   import: (name: string, kind: unknown, design: unknown) =>
     request<{ project: Project; design: Design }>('/projects/import', 'POST', { name, kind, design }),

@@ -127,7 +127,7 @@ test('projects: create, rename, switch, delete with confirmation', async ({ page
   await page.keyboard.press('Enter');
   await expect(opener).toContainText('Second-X');
   await opener.click();
-  await page.getByRole('menuitem', { name: 'Rename project' }).click();
+  await page.getByRole('menuitem', { name: 'Change name and type' }).click();
   await page.keyboard.type('Renamed-X');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(opener).toContainText('Renamed-X');

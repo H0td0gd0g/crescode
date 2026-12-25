@@ -112,11 +112,12 @@ export async function importProject(text: string) {
   leaveHome();
 }
 
-export async function renameProject(id: string, name: string) {
-  const { name: stored } = await api.rename(id, name);
+export async function changeProject(id: string, name: string, kind: Kind) {
+  const stored = await api.change(id, name, kind);
+  const changed = { name: stored.name, kind: stored.kind };
   useStore.setState((s) => ({
-    project: s.project?.id === id ? { ...s.project, name: stored } : s.project,
-    projects: s.projects.map((p) => (p.id === id ? { ...p, name: stored } : p)),
+    project: s.project?.id === id ? { ...s.project, ...changed } : s.project,
+    projects: s.projects.map((p) => (p.id === id ? { ...p, ...changed } : p)),
   }));
 }
 

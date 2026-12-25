@@ -2,7 +2,7 @@ import { Background, ReactFlow, ReactFlowProvider, useReactFlow, type OnConnectE
 import { ArrowLeft, Pencil, Plus, Trash2, Workflow } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FN_HEIGHT, FN_WIDTH, fileRect, freeSlot } from '../lib/geometry';
+import { FN_HEIGHT, FN_WIDTH, freeSlot, sizeOf } from '../lib/geometry';
 import { layOutFile } from '../lib/layout';
 import { asDesign, editSequence } from '../lib/sequence';
 import { routeSteps } from '../lib/stepPath';
@@ -24,9 +24,9 @@ type ContextMenu = { x: number; y: number; kind: 'pane' | 'api' | 'step'; id: st
 const nodeTypes = { frame: FrameNode, api: ApiNode };
 const edgeTypes = { next: StepEdge };
 
-function buildNodes(inside: Design, selection: Set<string>, label: (name: string) => string): SequenceNode[] {
+function buildNodes(fn: FunctionItem, inside: Design, selection: Set<string>, label: (name: string) => string): SequenceNode[] {
   const [frame] = inside.files;
-  const { width, height } = fileRect(frame, inside);
+  const { width, height } = fn.sequence.apis.length ? sizeOf(fn) : frame;
   return [
     {
       id: frame.id,
@@ -74,14 +74,14 @@ function SequenceView({ fn }: { fn: FunctionItem }) {
   const sync = useCallback(() => {
     setNodes((current) => {
       const known = new Map(current.map((n) => [n.id, n]));
-      return buildNodes(inside, selection, (name) => t('sequence.aria', { name })).map((node) => {
+      return buildNodes(fn, inside, selection, (name) => t('sequence.aria', { name })).map((node) => {
         const old = known.get(node.id);
         if (!old) return node;
         const drag = old.dragging ? { position: old.position, dragging: true } : {};
         return { ...node, measured: old.measured, ...drag } as SequenceNode;
       });
     });
-  }, [inside, selection, t]);
+  }, [fn, inside, selection, t]);
   useLayoutEffect(sync, [sync]);
 
   const edges = useMemo(() => {

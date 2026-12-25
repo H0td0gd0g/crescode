@@ -44,7 +44,7 @@ function FunctionDetails({ fn }: { fn: FunctionItem }) {
           ))}
         </div>
       </Section>
-      {win32 && (
+      {(win32 || fn.sequence.apis.length > 0) && (
         <Section label={t('sequence.label')}>
           {fn.sequence.apis.length > 0 && (
             <ol className="mb-2 font-mono">

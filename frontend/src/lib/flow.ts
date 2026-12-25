@@ -1,4 +1,3 @@
-import { FN_HEIGHT, FN_WIDTH } from './geometry';
 import type { Call } from './types';
 
 /** Between a function and the next, more when the flow branches in between, and above a function where it joins. */
@@ -18,9 +17,9 @@ interface Block {
 /**
  * Places functions like a structured flowchart: what follows goes straight below, branches start
  * side by side at the same height, and where they join again is centered below all of them.
- * `ids` and `steps` are in the order in which starts and branches read from left to right.
+ * `sizeOf` gives the box of each. `ids` and `steps` are in the order in which starts and branches read from left to right.
  */
-export function placeFlow(ids: string[], steps: Call[]): { at: Map<string, { x: number; y: number }>; loops: Call[] } {
+export function placeFlow(ids: string[], steps: Call[], sizeOf: (id: string) => { width: number; height: number }): { at: Map<string, { x: number; y: number }>; loops: Call[] } {
   const next = new Map(ids.map((id) => [id, steps.filter((s) => s.sourceId === id)]));
 
   // Arrows that go back to a function on the way here are loops. Without them there is a top and a bottom.
@@ -60,9 +59,10 @@ export function placeFlow(ids: string[], steps: Call[]): { at: Map<string, { x: 
     const joined = own.filter((o) => before.get(o)!.length > 1);
     const joins = joined.map(block);
 
-    const top = id === START ? 0 : FN_HEIGHT;
+    const box = id === START ? { width: 0, height: 0 } : sizeOf(id);
+    const top = box.height;
     const headsWidth = heads.reduce((sum, b) => sum + b.width, 0) + COLUMN * Math.max(0, heads.length - 1);
-    const width = Math.max(id === START ? 0 : FN_WIDTH, headsWidth, ...joins.map((b) => b.width));
+    const width = Math.max(box.width, headsWidth, ...joins.map((b) => b.width));
     const headsTop = id === START || !heads.length ? top : top + (next.get(id)!.length > 1 ? BRANCH_ROW : ROW);
     let height = headsTop + Math.max(0, ...heads.map((b) => b.height));
     const joinTops = joins.map((b, i) => {
@@ -75,7 +75,7 @@ export function placeFlow(ids: string[], steps: Call[]): { at: Map<string, { x: 
       width,
       height,
       place: (left, y) => {
-        if (id !== START) at.set(id, { x: left + (width - FN_WIDTH) / 2, y });
+        if (id !== START) at.set(id, { x: left + (width - box.width) / 2, y });
         let x = left + (width - headsWidth) / 2;
         for (const b of heads) {
           b.place(x, y + headsTop);

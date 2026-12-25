@@ -22,9 +22,9 @@
 
 **Draw the order of Win32 API calls, too**
 
-![The API calls of a function, branching after CreateFileW and ending with CloseHandle](docs/images/en/sequence.png)
+![Three function boxes, each showing the APIs it calls in order, joined by arrows](docs/images/en/sequence.png)
 
-Choose "Win32 API" when you create a project to draw, inside each function, the order in which it calls APIs.
+Choose "Win32 API" when you create a project to draw, inside each function's box, the order in which it calls APIs.
 
 ## Get started
 

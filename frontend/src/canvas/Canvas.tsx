@@ -12,7 +12,7 @@ import { FilePlus2, ListOrdered, Pencil, SquareFunction, Trash2 } from 'lucide-r
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { findChain } from '../lib/chain';
-import { fileRect, FN_HEIGHT, FN_WIDTH, FILE_WIDTH, minFileSize } from '../lib/geometry';
+import { fileRect, FN_HEIGHT, FILE_WIDTH, minFileSize, sizeOf } from '../lib/geometry';
 import { dropFile, move, updateFunction } from '../lib/operations';
 import { progress } from '../lib/progress';
 import { routeSteps } from '../lib/stepPath';
@@ -64,8 +64,7 @@ function buildNodes(design: Design, selection: Set<string>, t: ReturnType<typeof
       type: 'function',
       parentId: fn.fileId,
       position: { x: fn.x, y: fn.y },
-      width: FN_WIDTH,
-      height: FN_HEIGHT,
+      ...sizeOf(fn),
       zIndex: 2,
       selected: selection.has(fn.id),
       ariaLabel: t('canvas.functionAria', { name: fn.name }),
@@ -237,7 +236,7 @@ function CanvasView() {
     const chosen = now.functions.find((f) => f.id === soleId);
     const home = now.files.find((f) => f.id === chosen?.fileId);
     if (chosen && home) {
-      const x = home.x + chosen.x + FN_WIDTH / 2;
+      const x = home.x + chosen.x + sizeOf(chosen).width / 2;
       const y = home.y + chosen.y + FN_HEIGHT / 2;
       const at = flow.flowToScreenPosition({ x, y });
       const view = area.current!.getBoundingClientRect();
@@ -251,7 +250,7 @@ function CanvasView() {
       const fn = latest.functions.find((f) => f.id === soleId);
       const parent = latest.files.find((f) => f.id === (fn?.fileId ?? soleId));
       if (!parent) return 0;
-      const x = fn ? parent.x + fn.x + FN_WIDTH : parent.x + fileRect(parent, latest).width;
+      const x = fn ? parent.x + fn.x + sizeOf(fn).width : parent.x + fileRect(parent, latest).width;
       return flow.flowToScreenPosition({ x, y: 0 }).x + 16;
     };
     const wasOpen = useStore.getState().panel;

@@ -3,8 +3,11 @@ import { expect, test } from 'vitest';
 import en from '../src/i18n/en.json';
 import { parseExport, toJson } from '../src/lib/exportJson';
 import { toMarkdown } from '../src/lib/exportMarkdown';
+import { fileRect, sizeOf } from '../src/lib/geometry';
+import { arrange } from '../src/lib/layout';
 import * as ops from '../src/lib/operations';
 import { addApi, asDesign, editSequence, ownerOf } from '../src/lib/sequence';
+import { routeSteps } from '../src/lib/stepPath';
 import { EMPTY_DESIGN, type Design } from '../src/lib/types';
 
 const i18n = createInstance();
@@ -57,4 +60,33 @@ test('the kind is exported, and files without one are plain', () => {
   const old = JSON.parse(toJson('P', d));
   delete old.kind;
   expect(parseExport(JSON.stringify(old)).kind).toBe('functions');
+});
+
+const overlap = (d: Design) =>
+  d.functions.flatMap((a) => d.functions.filter((b) => a.id < b.id && a.x < b.x + sizeOf(b).width && b.x < a.x + sizeOf(a).width && a.y < b.y + sizeOf(b).height && b.y < a.y + sizeOf(a).height));
+
+test('the box of a function holds its APIs, and what is around it makes room', () => {
+  let d = ops.addFile(ops.addFunction(start(), 'g', 'F'), 'G', { x: 0, y: 200 });
+  const plain = sizeOf(d.functions[0]);
+  for (const id of ['GetMessageW', 'TranslateMessage', 'DispatchMessageW']) d = add(d, id);
+  d = editSequence(d, 'f', (all) => ops.addStep(all, 'loop', 'DispatchMessageW', 'GetMessageW'));
+  const size = sizeOf(d.functions[0]);
+  expect(size.height).toBeGreaterThan(plain.height);
+  for (const p of [...routeSteps(apis(d).apis, apis(d).steps).values()].flat()) {
+    expect(p.x > 0 && p.x < size.width && p.y > 36 && p.y < size.height).toBe(true);
+  }
+  expect(overlap(d)).toEqual([]);
+  const [f, g] = d.files.map((file) => fileRect(file, d));
+  expect(f.y + f.height).toBeLessThanOrEqual(g.y);
+  expect(overlap(arrange(d))).toEqual([]);
+});
+
+test('functions in a flow stay apart when one of them grows', () => {
+  let d = ops.addNext(start(), 'g', 's1', 'f');
+  d = ops.addNext(d, 'h', 's2', 'f');
+  for (const id of ['a', 'b', 'c']) d = add(d, id);
+  expect(overlap(d)).toEqual([]);
+  const size = sizeOf(d.functions[0]);
+  expect(d.functions[1].y).toBeGreaterThan(d.functions[0].y + size.height);
+  expect(routeSteps(d.functions, d.steps).get('s1')![0].y).toBe(d.functions[0].y + size.height);
 });

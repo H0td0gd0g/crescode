@@ -181,6 +181,9 @@ def test_kind_is_chosen_at_creation_and_kept_by_import(client):
     made = client.post("/api/projects", json={"name": "W", "kind": "win32"}).json()
     assert made["kind"] == client.get(f"/api/projects/{made['id']}/info").json()["kind"] == "win32"
     assert client.post("/api/projects", json={"name": "W", "kind": "other"}).status_code == 422
+    change = lambda body: client.patch(f"/api/projects/{made['id']}", json=body).json()["kind"]
+    assert change({"name": "X"}) == "win32"  # only renamed
+    assert change({"name": "X", "kind": "functions"}) == "functions"
     body = {"name": "A", "design": make_design()}
     imported = lambda b: client.post("/api/projects/import", json=b).json()["project"]["kind"]
     assert imported(body) == "functions"  # exported before kinds existed

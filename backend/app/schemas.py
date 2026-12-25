@@ -39,6 +39,10 @@ class NewProject(ProjectName):
     kind: Kind = "functions"
 
 
+class ProjectChange(ProjectName):
+    kind: Kind | None = None  # left as it is
+
+
 class Project(Model):
     id: str
     name: str

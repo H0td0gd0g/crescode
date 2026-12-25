@@ -1,11 +1,12 @@
-import { BRANCH_DROP, FN_HEIGHT, FN_WIDTH } from './geometry';
-import type { Call } from './types';
+import { BRANCH_DROP, sizeOf } from './geometry';
+import type { Call, Sequence } from './types';
 
 export interface Point {
   x: number;
   y: number;
 }
-type Box = Point & { id: string };
+type Box = Point & { id: string; sequence?: Sequence };
+type Rect = Point & { right: number; bottom: number };
 /** An upright part of an arrow already drawn, and the functions it joins. */
 type Taken = { x: number; top: number; bottom: number; step: Call };
 
@@ -20,9 +21,9 @@ const TIP = 2;
  * A flowchart line: out of the bottom of one box and into the top of another, in right angles.
  * It passes beside the boxes in between: on the right going down, on the left going back up in a loop.
  */
-function route(step: Call, from: Point, to: Point, boxes: Point[], branches: boolean, joins: boolean, taken: Taken[]): Point[] {
-  const start = { x: from.x + FN_WIDTH / 2, y: from.y + FN_HEIGHT };
-  const end = { x: to.x + FN_WIDTH / 2, y: to.y - TIP };
+function route(step: Call, from: Rect, to: Rect, boxes: Rect[], branches: boolean, joins: boolean, taken: Taken[]): Point[] {
+  const start = { x: (from.x + from.right) / 2, y: from.bottom };
+  const end = { x: (to.x + to.right) / 2, y: to.y - TIP };
   const room = end.y - start.y;
   const lead = room > 0 ? Math.min(LEAD, room / 2) : LEAD;
   const down = branches && (room <= 0 || room > BRANCH_DROP + lead) ? BRANCH_DROP : Math.min(lead, ROOM_BELOW);
@@ -30,9 +31,9 @@ function route(step: Call, from: Point, to: Point, boxes: Point[], branches: boo
   const [top, bottom] = [Math.min(leave, arrive), Math.max(leave, arrive)];
 
   const crosses = (x1: number, x2: number, y: number) =>
-    boxes.some((b) => y > b.y && y < b.y + FN_HEIGHT && Math.min(x1, x2) < b.x + FN_WIDTH && Math.max(x1, x2) > b.x);
+    boxes.some((b) => y > b.y && y < b.bottom && Math.min(x1, x2) < b.right && Math.max(x1, x2) > b.x);
   const isClear = (x: number) =>
-    boxes.every((b) => b.y >= bottom || b.y + FN_HEIGHT <= top || x <= b.x - CLEAR || x >= b.x + FN_WIDTH + CLEAR) &&
+    boxes.every((b) => b.y >= bottom || b.bottom <= top || x <= b.x - CLEAR || x >= b.right + CLEAR) &&
     !crosses(start.x, x, leave) &&
     !crosses(x, end.x, arrive);
   // Arrows may share a line only when they start or end together.
@@ -45,7 +46,7 @@ function route(step: Call, from: Point, to: Point, boxes: Point[], branches: boo
   const forward = room > 0;
   const detour = (x: number) => Math.abs(x - start.x) + Math.abs(x - end.x) + ((x > start.x) === forward ? 0 : 1);
   const lanes = boxes
-    .flatMap((b) => [0, APART].flatMap((more) => [b.x - CLEAR - more, b.x + FN_WIDTH + CLEAR + more]))
+    .flatMap((b) => [0, APART].flatMap((more) => [b.x - CLEAR - more, b.right + CLEAR + more]))
     .sort((a, b) => detour(a) - detour(b));
   // Branches turn right after the split, joins right before they meet.
   const wanted = [...(joins && !branches ? [start.x, end.x] : [end.x, start.x]), ...lanes];
@@ -66,7 +67,13 @@ const ROOM_BELOW = 16;
 
 /** The arrows of one file, by the id of the step. Short ones are drawn first and stay closest to the boxes. */
 export function routeSteps(boxes: Box[], steps: Call[]): Map<string, Point[]> {
-  const at = new Map(boxes.map((b) => [b.id, b]));
+  const at = new Map(
+    boxes.map((b): [string, Rect] => {
+      const { width, height } = sizeOf(b);
+      return [b.id, { x: b.x, y: b.y, right: b.x + width, bottom: b.y + height }];
+    }),
+  );
+  const rects = [...at.values()];
   const inside = steps.filter((s) => at.has(s.sourceId) && at.has(s.targetId));
   const span = (s: Call) => Math.abs(at.get(s.targetId)!.y - at.get(s.sourceId)!.y);
   const taken: Taken[] = [];
@@ -76,7 +83,7 @@ export function routeSteps(boxes: Box[], steps: Call[]): Map<string, Point[]> {
       .map((s) => {
         const branches = inside.some((o) => o !== s && o.sourceId === s.sourceId);
         const joins = inside.some((o) => o !== s && o.targetId === s.targetId);
-        return [s.id, route(s, at.get(s.sourceId)!, at.get(s.targetId)!, boxes, branches, joins, taken)];
+        return [s.id, route(s, at.get(s.sourceId)!, at.get(s.targetId)!, rects, branches, joins, taken)];
       }),
   );
 }

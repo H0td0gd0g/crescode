@@ -16,8 +16,8 @@ export function CallEdge({ id, source, target, selected, data }: EdgeProps<CallE
   const lit = data.strength === 'direct' || data.strength === 'further';
   const rect = (node: typeof from) => ({
     ...node.internals.positionAbsolute,
-    width: FN_WIDTH,
-    height: FN_HEIGHT,
+    width: node.measured.width ?? FN_WIDTH,
+    height: FN_HEIGHT, // arrows end at the name, above the APIs
   });
   return (
     <BaseEdge

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KINDS, type Kind, type Project } from '../lib/types';
-import { createProject, deleteProject, renameProject } from '../store/projects';
+import { createProject, deleteProject, changeProject } from '../store/projects';
 import { Dialog } from './Dialog';
 
 export type ProjectAction = 'create' | 'rename' | 'delete';
@@ -29,17 +29,17 @@ function KindChoice({ value, onChange }: { value: Kind; onChange: (kind: Kind) =
   );
 }
 
-function NameDialog({ title, confirm, initial, create = false, onSave, onClose }: {
+function NameDialog({ title, confirm, initial, initialKind, onSave, onClose }: {
   title: string;
   confirm: string;
   initial: string;
-  create?: boolean;
+  initialKind: Kind;
   onSave: (name: string, kind: Kind) => Promise<void>;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const [name, setName] = useState(initial);
-  const [kind, setKind] = useState<Kind>('functions');
+  const [kind, setKind] = useState<Kind>(initialKind);
   return (
     <Dialog
       title={title}
@@ -59,7 +59,7 @@ function NameDialog({ title, confirm, initial, create = false, onSave, onClose }
           className="mt-1 h-8 w-full rounded-sm border border-field-border bg-field px-2 text-text"
         />
       </label>
-      {create && <KindChoice value={kind} onChange={setKind} />}
+      <KindChoice value={kind} onChange={setKind} />
     </Dialog>
   );
 }
@@ -84,8 +84,8 @@ export function ProjectDialog({ action, project, onClose }: { action: ProjectAct
       title={t(create ? 'project.new' : 'project.rename')}
       confirm={t(create ? 'action.create' : 'action.save')}
       initial={create ? '' : project.name}
-      create={create}
-      onSave={(name, kind) => (create ? createProject(name, kind) : renameProject(project.id, name))}
+      initialKind={create ? 'functions' : project.kind}
+      onSave={(name, kind) => (create ? createProject(name, kind) : changeProject(project.id, name, kind))}
       onClose={onClose}
     />
   );

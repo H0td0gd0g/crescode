@@ -1,4 +1,5 @@
-import type { Design, FileItem, FunctionItem } from './types';
+import { routeSteps } from './stepPath';
+import type { Design, FileItem, FunctionItem, Sequence } from './types';
 
 export const FN_WIDTH = 208;
 export const FN_HEIGHT = 36;
@@ -20,11 +21,32 @@ interface Rect extends Point {
   height: number;
 }
 
+interface Size {
+  width: number;
+  height: number;
+}
+const PLAIN: Size = { width: FN_WIDTH, height: FN_HEIGHT };
+const sizes = new WeakMap<Sequence, Size>();
+
+/** A function that calls APIs shows them, so its box is as large as they and their arrows need. */
+export function sizeOf({ sequence }: { sequence?: Sequence }): Size {
+  if (!sequence?.apis.length) return PLAIN;
+  const known = sizes.get(sequence);
+  if (known) return known;
+  const turns = [...routeSteps(sequence.apis, sequence.steps).values()].flat();
+  const size = {
+    width: Math.max(FILE_WIDTH, ...sequence.apis.map((a) => a.x + FN_WIDTH + PAD), ...turns.map((p) => p.x + PAD)),
+    height: Math.max(...sequence.apis.map((a) => a.y + FN_HEIGHT + PAD), ...turns.map((p) => p.y + PAD)),
+  };
+  sizes.set(sequence, size);
+  return size;
+}
+
 /** The smallest frame that still contains its functions. */
 export function minFileSize(functions: FunctionItem[]) {
   return {
-    width: Math.max(FILE_WIDTH, ...functions.map((f) => f.x + FN_WIDTH + PAD)),
-    height: Math.max(FILE_HEIGHT, ...functions.map((f) => f.y + FN_HEIGHT + PAD)),
+    width: Math.max(FILE_WIDTH, ...functions.map((f) => f.x + sizeOf(f).width + PAD)),
+    height: Math.max(FILE_HEIGHT, ...functions.map((f) => f.y + sizeOf(f).height + PAD)),
   };
 }
 
@@ -39,14 +61,15 @@ export function fileRect(file: FileItem, design: Design): Rect {
 }
 
 /** Keeps a function below the frame header and pushes it down past any it would cover. */
-export function freeSlot(others: FunctionItem[], wanted: Point): Point {
+export function freeSlot(others: FunctionItem[], wanted: Point, size = PLAIN): Point {
   const x = Math.max(PAD, wanted.x);
   let y = Math.max(FN_TOP, wanted.y);
   const column = others
-    .filter((o) => Math.abs(o.x - x) < FN_WIDTH)
+    .filter((o) => o.x < x + size.width && x < o.x + sizeOf(o).width)
     .sort((a, b) => a.y - b.y);
   for (const o of column) {
-    if (y < o.y + FN_HEIGHT && o.y < y + FN_HEIGHT) y = o.y + FN_HEIGHT + GAP;
+    const bottom = o.y + sizeOf(o).height;
+    if (y < bottom && o.y < y + size.height) y = bottom + GAP;
   }
   return { x, y };
 }

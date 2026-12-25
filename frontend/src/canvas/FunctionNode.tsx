@@ -2,7 +2,7 @@ import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
 import { ListOrdered, Package } from 'lucide-react';
 import { createContext, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BRANCH_DROP, FN_HEIGHT } from '../lib/geometry';
+import { BRANCH_DROP, FN_HEIGHT, sizeOf } from '../lib/geometry';
 import type { FunctionItem } from '../lib/types';
 import { useIsMarked } from '../plugins/MarkSwitches';
 import { useStore } from '../store/design';
@@ -10,6 +10,7 @@ import { IconButton } from '../ui/Button';
 import { StatusIcon } from '../ui/StatusIcon';
 import { openSequence } from './actions';
 import { ItemName } from './ItemName';
+import { SequencePicture } from './SequencePicture';
 
 /** Opens the status menu or the list of libraries below the clicked icon. */
 export const BoxMenuContext = createContext<(kind: 'status' | 'libraries', id: string, anchor: DOMRect) => void>(() => {});
@@ -33,15 +34,17 @@ export function FunctionNode({ id, data, selected }: NodeProps<FunctionNodeType>
   const chain = useContext(LinkedContext);
   const linked = chain.has(id);
   const unrelated = chain.size > 0 && !linked && !selected;
+  const calls = data.fn.sequence.apis.length > 0;
   const branches = data.nextCount > 1;
   const status = t(`status.${data.fn.status}`);
   return (
     <div
       data-marked={marked || undefined}
       data-linked={linked || undefined}
-      className={`function-box relative flex h-full items-center gap-1 rounded-sm border bg-panel pr-3 pl-2.5 transition-colors ${selected ? 'border-accent outline outline-accent' : linked ? 'border-accent' : marked ? 'border-text' : 'border-border'} ${unrelated ? 'text-sub' : ''}`}
+      className={`function-box relative h-full rounded-sm border bg-panel transition-colors ${selected ? 'border-accent outline outline-accent' : linked ? 'border-accent' : marked ? 'border-text' : 'border-border'} ${unrelated ? 'text-sub' : ''}`}
     >
-      <Handle type="target" position={Position.Left} className="port" aria-label={t('canvas.portIn')} title={t('canvas.portIn')} />
+      <Handle type="target" position={Position.Left} className="port" style={{ top: FN_HEIGHT / 2 - 1 }} aria-label={t('canvas.portIn')} title={t('canvas.portIn')} />
+      <div className="flex items-center gap-1 pr-3 pl-2.5" style={{ height: FN_HEIGHT - 2 }}>
       <button
         type="button"
         aria-haspopup="menu"
@@ -72,13 +75,13 @@ export function FunctionNode({ id, data, selected }: NodeProps<FunctionNodeType>
           }}
         />
       )}
-      {win32 && (
+      {(win32 || calls) && (
         <IconButton
           icon={ListOrdered}
           label={t('sequence.openOf', { name: data.fn.name })}
           tip={t('sequence.open')}
           onCanvas
-          className={`nodrag ${data.fn.sequence.apis.length ? '' : 'text-sub'}`}
+          className={`nodrag ${calls ? '' : 'text-sub'}`}
           onDoubleClick={(event) => event.stopPropagation()}
           onClick={(event) => {
             event.stopPropagation();
@@ -86,9 +89,11 @@ export function FunctionNode({ id, data, selected }: NodeProps<FunctionNodeType>
           }}
         />
       )}
-      <Handle type="source" position={Position.Right} className="port" aria-label={t('canvas.portOut')} title={t('canvas.portOut')} />
+      </div>
+      {calls && <SequencePicture fn={data.fn} faded={unrelated} />}
+      <Handle type="source" position={Position.Right} className="port" style={{ top: FN_HEIGHT / 2 - 1 }} aria-label={t('canvas.portOut')} title={t('canvas.portOut')} />
       {branches && (
-        <div aria-hidden className={`branch-mark ${unrelated ? 'opacity-25' : ''} ${linked || selected ? 'text-accent' : ''}`} style={{ top: FN_HEIGHT - 1 + BRANCH_DROP }}>
+        <div aria-hidden className={`branch-mark ${unrelated ? 'opacity-25' : ''} ${linked || selected ? 'text-accent' : ''}`} style={{ top: sizeOf(data.fn).height - 1 + BRANCH_DROP }}>
           <span>{t('canvas.branch')}</span>
         </div>
       )}

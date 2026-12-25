@@ -22,9 +22,9 @@
 
 **Win32 APIを呼び出す順番も描ける**
 
-![CreateFileWのあとで分岐し、CloseHandleまで続くAPIの順番の図](docs/images/ja/sequence.png)
+![3つの関数の箱の中に、それぞれが呼び出すAPIが順番に並び、矢印でつながっている画面](docs/images/ja/sequence.png)
 
-プロジェクトを作るときに「Win32 API」を選ぶと、関数の中にAPIを呼び出す順番を描けます。
+プロジェクトを作るときに「Win32 API」を選ぶと、関数の箱の中に、APIを呼び出す順番を描けます。
 
 ## 始める
 

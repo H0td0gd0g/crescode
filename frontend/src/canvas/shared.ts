@@ -2,7 +2,7 @@ import type { AriaLabelConfig } from '@xyflow/react';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export const FIT = { padding: 0.12, maxZoom: 1, duration: 150 };
+export const FIT = { padding: '6%' as const, maxZoom: 1, duration: 150 };
 
 export function pointOf(event: MouseEvent | TouchEvent) {
   const { clientX: x, clientY: y } = 'changedTouches' in event ? event.changedTouches[0] : event;

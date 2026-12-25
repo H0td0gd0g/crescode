@@ -15,7 +15,7 @@ from ..schemas import (
     Kind,
     NewProject,
     Project,
-    ProjectName,
+    ProjectChange,
     ProjectSummary,
     ProjectWithDesign,
     SaveDesign,
@@ -206,9 +206,10 @@ def set_function_status(project_id: str, function_id: str, body: FunctionStatus,
 
 
 @router.patch("/{project_id}")
-def rename_project(project_id: str, body: ProjectName, db: Db) -> Project:
+def change_project(project_id: str, body: ProjectChange, db: Db) -> Project:
     db.execute(
-        "UPDATE projects SET name = ?, updated_at = ? WHERE id = ?", (body.name, now(), project_id)
+        "UPDATE projects SET name = ?, kind = coalesce(?, kind), updated_at = ? WHERE id = ?",
+        (body.name, body.kind, now(), project_id),
     )
     return find(db, project_id)
 
