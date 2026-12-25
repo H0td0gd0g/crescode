@@ -203,7 +203,8 @@ button:not(:disabled) {
   height: 16px;
 }
 /* Keeps the lower half of the port above a box right below it. */
-.react-flow__node-function:hover {
+.react-flow__node-function:hover,
+.react-flow__node-api:hover {
   z-index: 3 !important;
 }
 /* The diamond of a flowchart, where one function leads to several. */

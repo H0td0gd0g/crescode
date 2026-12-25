@@ -23,7 +23,14 @@
     "name": "Project name",
     "updated": "Updated {{date}}",
     "deleteTitle": "Delete “{{name}}”?",
-    "deleteBody": "All of its files, functions and arrows will be deleted. This can't be undone."
+    "deleteBody": "All of its files, functions and arrows will be deleted. This can't be undone.",
+    "kind": {
+      "label": "Type",
+      "functions": "Files and functions",
+      "functionsHint": "Draw which function calls which",
+      "win32": "Win32 API",
+      "win32Hint": "Also draw the order of Win32 API calls inside each function"
+    }
   },
   "action": {
     "cancel": "Cancel",
@@ -68,6 +75,20 @@
     "edgeHelp": "Press Enter to select, Delete to remove.",
     "connectHint": "To connect functions, drag from the circle on the right of one to the function it calls",
     "libraries": "Libraries used by {{name}}"
+  },
+  "sequence": {
+    "label": "API order",
+    "open": "Open API order",
+    "openOf": "Open the API order of {{name}}",
+    "back": "Back to overview",
+    "add": "Add API",
+    "addNext": "Add next API",
+    "name": "API name",
+    "aria": "API call {{name}}",
+    "canvas": "Order of the APIs {{name}} calls",
+    "port": "Drag to the API called next, or to an empty spot to add one",
+    "empty": "No APIs yet",
+    "hint": "Drag from the circle at the bottom to add the API called next"
   },
   "status": {
     "label": "Status",
@@ -141,7 +162,8 @@
   "markdown": {
     "next": "Runs next",
     "calls": "Calls",
-    "calledBy": "Called by"
+    "calledBy": "Called by",
+    "end": "end"
   },
   "home": {
     "title": "Projects",

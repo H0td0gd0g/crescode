@@ -1,26 +1,51 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Project } from '../lib/types';
+import { KINDS, type Kind, type Project } from '../lib/types';
 import { createProject, deleteProject, renameProject } from '../store/projects';
 import { Dialog } from './Dialog';
 
 export type ProjectAction = 'create' | 'rename' | 'delete';
 
-function NameDialog({ title, confirm, initial, onSave, onClose }: {
+function KindChoice({ value, onChange }: { value: Kind; onChange: (kind: Kind) => void }) {
+  const { t } = useTranslation();
+  return (
+    <fieldset className="mt-3">
+      <legend className="mb-1 text-sub">{t('project.kind.label')}</legend>
+      <div className="flex flex-col gap-1">
+        {KINDS.map((kind) => (
+          <label
+            key={kind}
+            className={`flex cursor-pointer items-start gap-2 rounded-sm border px-2 py-1.5 transition-colors ${value === kind ? 'border-accent' : 'border-border hover:border-field-border'}`}
+          >
+            <input type="radio" name="kind" checked={value === kind} onChange={() => onChange(kind)} className="mt-1 accent-[var(--accent)]" />
+            <span>
+              {t(`project.kind.${kind}`)}
+              <span className="block text-xs text-sub">{t(`project.kind.${kind}Hint`)}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function NameDialog({ title, confirm, initial, create = false, onSave, onClose }: {
   title: string;
   confirm: string;
   initial: string;
-  onSave: (name: string) => Promise<void>;
+  create?: boolean;
+  onSave: (name: string, kind: Kind) => Promise<void>;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const [name, setName] = useState(initial);
+  const [kind, setKind] = useState<Kind>('functions');
   return (
     <Dialog
       title={title}
       confirm={confirm}
       canConfirm={name.trim() !== ''}
-      onConfirm={() => onSave(name.trim())}
+      onConfirm={() => onSave(name.trim(), kind)}
       onClose={onClose}
     >
       <label className="block text-sub">
@@ -34,6 +59,7 @@ function NameDialog({ title, confirm, initial, onSave, onClose }: {
           className="mt-1 h-8 w-full rounded-sm border border-field-border bg-field px-2 text-text"
         />
       </label>
+      {create && <KindChoice value={kind} onChange={setKind} />}
     </Dialog>
   );
 }
@@ -58,7 +84,8 @@ export function ProjectDialog({ action, project, onClose }: { action: ProjectAct
       title={t(create ? 'project.new' : 'project.rename')}
       confirm={t(create ? 'action.create' : 'action.save')}
       initial={create ? '' : project.name}
-      onSave={(name) => (create ? createProject(name) : renameProject(project.id, name))}
+      create={create}
+      onSave={(name, kind) => (create ? createProject(name, kind) : renameProject(project.id, name))}
       onClose={onClose}
     />
   );

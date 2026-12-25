@@ -81,3 +81,8 @@ export function fileAt(design: Design, point: Point): FileItem | undefined {
     );
   });
 }
+
+/** Top to bottom, then left to right. */
+export function byPosition(a: Point, b: Point) {
+  return a.y - b.y || a.x - b.x;
+}

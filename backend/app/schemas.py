@@ -10,6 +10,8 @@ Text = Annotated[str, StringConstraints(max_length=20000)]
 Coord = Annotated[float, Field(ge=-1e7, le=1e7, allow_inf_nan=False)]
 Size = Annotated[float, Field(gt=0, le=1e7, allow_inf_nan=False)]
 Status = Literal["todo", "in_progress", "done", "on_hold"]
+# Whether functions also hold the order in which they call Win32 APIs.
+Kind = Literal["functions", "win32"]
 
 
 def _real_date(value: str) -> str:
@@ -33,9 +35,14 @@ class ProjectName(Model):
     name: Name
 
 
+class NewProject(ProjectName):
+    kind: Kind = "functions"
+
+
 class Project(Model):
     id: str
     name: str
+    kind: Kind
     revision: int
     created_at: str
     updated_at: str
@@ -73,6 +80,41 @@ class CheckItem(Model):
     done: bool = False
 
 
+class Call(Model):
+    id: UUID
+    source_id: UUID
+    target_id: UUID
+
+
+class ApiCall(Model):
+    id: UUID
+    name: Name
+    x: Coord
+    y: Coord
+
+
+class Sequence(Model):
+    """The Win32 APIs a function calls, and which one follows which."""
+
+    apis: list[ApiCall] = []
+    steps: list[Call] = []
+
+    @model_validator(mode="after")
+    def references_resolve(self):
+        apis = {a.id for a in self.apis}
+        if (
+            len(apis) != len(self.apis)
+            or len({s.id for s in self.steps}) != len(self.steps)
+            or len({(s.source_id, s.target_id) for s in self.steps}) != len(self.steps)
+            or any(
+                s.source_id == s.target_id or not {s.source_id, s.target_id} <= apis
+                for s in self.steps
+            )
+        ):
+            raise ValueError("inconsistent sequence")
+        return self
+
+
 class FunctionItem(Model):
     id: UUID
     file_id: UUID
@@ -86,13 +128,8 @@ class FunctionItem(Model):
     params: list[Param] = []
     apis: list[ApiItem] = []
     checklist: list[CheckItem] = []
+    sequence: Sequence = Sequence()
     updated_at: Timestamp
-
-
-class Call(Model):
-    id: UUID
-    source_id: UUID
-    target_id: UUID
 
 
 class Design(Model):
@@ -138,8 +175,7 @@ class FunctionStatus(Model):
     status: Status
 
 
-class ImportProject(Model):
-    name: Name
+class ImportProject(NewProject):
     design: Design
 
 

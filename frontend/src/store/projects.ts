@@ -1,7 +1,7 @@
 import i18n from '../i18n';
 import { api, ApiError, errorCode } from '../lib/api';
 import { parseExport } from '../lib/exportJson';
-import { EMPTY_DESIGN, type Project } from '../lib/types';
+import { EMPTY_DESIGN, type Kind, type Project } from '../lib/types';
 import { countByStatus } from '../lib/progress';
 import { flush, markSaved } from './autosave';
 import { useStore } from './design';
@@ -34,7 +34,7 @@ function leaveHome() {
 async function openLatest() {
   let projects = await api.list();
   if (projects.length === 0) {
-    await api.create(i18n.t('project.untitled'));
+    await api.create(i18n.t('project.untitled'), 'functions');
     projects = await api.list();
   }
   const wanted = projects.find((p) => p.id === lastOpened()) ?? projects[0];
@@ -83,14 +83,14 @@ export async function openProject(id: string) {
 }
 
 export async function showHome() {
-  useStore.setState({ view: 'home', selection: new Set(), panel: false });
+  useStore.setState({ view: 'home', selection: new Set(), panel: false, inside: null });
   await flush(); // so the list shows this project's latest totals
   await refreshProjects();
 }
 
-export async function createProject(name: string) {
+export async function createProject(name: string, kind: Kind) {
   await leaveCurrent();
-  const project = await api.create(name);
+  const project = await api.create(name, kind);
   useStore.setState((s) => ({
     projects: [{ ...project, counts: countByStatus([]) }, ...s.projects],
   }));
@@ -100,9 +100,9 @@ export async function createProject(name: string) {
 
 /** Always adds a new project; nothing existing is overwritten. */
 export async function importProject(text: string) {
-  const { name, design: data } = parseExport(text);
+  const { name, kind, design: data } = parseExport(text);
   await leaveCurrent();
-  const { project, design } = await api.import(name, data).catch((error) => {
+  const { project, design } = await api.import(name, kind, data).catch((error) => {
     throw errorCode(error) === 'VALIDATION_FAILED' ? new ApiError('IMPORT_INVALID') : error;
   });
   useStore.setState((s) => ({

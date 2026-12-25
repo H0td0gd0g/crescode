@@ -1,6 +1,6 @@
 import { FILE_HEIGHT, FILE_WIDTH, FN_TOP, PAD, fileAt, freeFilePosition, freeSlot, FN_HEIGHT, FN_WIDTH } from './geometry';
 import { chosenSize, layOutFile, makeRoom } from './layout';
-import type { Call, Design, FileItem, FunctionItem } from './types';
+import { EMPTY_SEQUENCE, type Call, type Design, type FileItem, type FunctionItem } from './types';
 
 /** Pure edits. Each returns the same object when nothing changed. */
 
@@ -26,12 +26,12 @@ export function addFile(design: Design, id: string, wanted: Point): Design {
   return { ...design, files: [...design.files, file] };
 }
 
-export function addFunction(design: Design, id: string, fileId: string): Design {
+export function addFunction(design: Design, id: string, fileId: string, prefix = 'function'): Design {
   const siblings = design.functions.filter((f) => f.fileId === fileId);
   const fn: FunctionItem = {
     id,
     fileId,
-    name: nextName('function', design.functions.map((f) => f.name)),
+    name: nextName(prefix, design.functions.map((f) => f.name)),
     status: 'todo',
     ...freeSlot(siblings, { x: PAD, y: FN_TOP }),
     role: '',
@@ -40,6 +40,7 @@ export function addFunction(design: Design, id: string, fileId: string): Design 
     params: [],
     apis: [],
     checklist: [],
+    sequence: EMPTY_SEQUENCE,
     updatedAt: new Date().toISOString(),
   };
   return { ...design, functions: [...design.functions, fn] };
@@ -105,9 +106,9 @@ export function addStep(design: Design, id: string, sourceId: string, targetId: 
 }
 
 /** Adds a function that runs after another one. From the second on, each is a branch. */
-export function addNext(design: Design, id: string, stepId: string, sourceId: string): Design {
+export function addNext(design: Design, id: string, stepId: string, sourceId: string, prefix?: string): Design {
   const source = design.functions.find((f) => f.id === sourceId);
-  return source ? addStep(addFunction(design, id, source.fileId), stepId, sourceId, id, design) : design;
+  return source ? addStep(addFunction(design, id, source.fileId, prefix), stepId, sourceId, id, design) : design;
 }
 
 export function resizeFile(design: Design, id: string, width: number, height: number): Design {

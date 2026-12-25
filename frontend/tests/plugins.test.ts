@@ -18,7 +18,7 @@ function load(id: string) {
 
 const fn = (name: string, patch: Partial<FunctionItem> = {}): FunctionItem => ({
   id: name, fileId: 'f', name, status: 'todo', x: 0, y: 0, role: '', returns: '', notes: '',
-  params: [], apis: [], checklist: [], updatedAt: '2026-01-01T00:00:00.000Z', ...patch,
+  params: [], apis: [], checklist: [], sequence: { apis: [], steps: [] }, updatedAt: '2026-01-01T00:00:00.000Z', ...patch,
 });
 const design = (functions: FunctionItem[], calls: [string, string][] = [], files = ['api/auth.py']): Design => ({
   files: files.map((name, i) => ({ id: i ? `f${i}` : 'f', name, x: 0, y: 0, width: 1, height: 1 })),

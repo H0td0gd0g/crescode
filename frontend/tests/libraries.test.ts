@@ -5,7 +5,7 @@ import type { Design } from '../src/lib/types';
 const design = (...functions: [string, string][][]): Design => ({
   files: [{ id: 'file', name: 'app.py', x: 0, y: 0, width: 1, height: 1 }],
   functions: functions.map((apis, i) => ({
-    id: `f${i}`, fileId: 'file', name: `fn${i}`, status: 'todo', x: 0, y: 0, role: '', returns: '', notes: '', params: [], checklist: [],
+    id: `f${i}`, fileId: 'file', name: `fn${i}`, status: 'todo', x: 0, y: 0, role: '', returns: '', notes: '', params: [], checklist: [], sequence: { apis: [], steps: [] },
     apis: apis.map(([name, version], j) => ({ id: `${i}${j}`, name, version })), updatedAt: '2026-01-01T00:00:00.000Z',
   })),
   calls: [],

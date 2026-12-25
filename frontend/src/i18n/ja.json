@@ -23,7 +23,14 @@
     "name": "プロジェクト名",
     "updated": "{{date}} 更新",
     "deleteTitle": "「{{name}}」を削除しますか？",
-    "deleteBody": "ファイル、関数、矢印がすべて削除されます。元に戻せません。"
+    "deleteBody": "ファイル、関数、矢印がすべて削除されます。元に戻せません。",
+    "kind": {
+      "label": "種類",
+      "functions": "ファイルと関数",
+      "functionsHint": "どの関数がどれを呼び出すかを描きます",
+      "win32": "Win32 API",
+      "win32Hint": "関数の中に、Win32 APIを呼び出す順番も描けます"
+    }
   },
   "action": {
     "cancel": "キャンセル",
@@ -68,6 +75,20 @@
     "edgeHelp": "Enterで選択、Deleteで削除します。",
     "connectHint": "関数の右端の○を、呼び出す関数までドラッグすると矢印でつながります",
     "libraries": "「{{name}}」が使うライブラリ"
+  },
+  "sequence": {
+    "label": "APIの順番",
+    "open": "APIの順番を開く",
+    "openOf": "{{name}}のAPIの順番を開く",
+    "back": "全体に戻る",
+    "add": "APIを追加",
+    "addNext": "次のAPIを追加",
+    "name": "API名",
+    "aria": "API {{name}}",
+    "canvas": "{{name}}が呼び出すAPIの順番",
+    "port": "次に呼び出すAPIまでドラッグ。何もない所で離すと新しく追加",
+    "empty": "APIはまだありません",
+    "hint": "下の○からドラッグすると、次に呼び出すAPIを追加できます"
   },
   "status": {
     "label": "状態",
@@ -141,7 +162,8 @@
   "markdown": {
     "next": "次に動く関数",
     "calls": "呼び出し先",
-    "calledBy": "呼び出し元"
+    "calledBy": "呼び出し元",
+    "end": "終わり"
   },
   "home": {
     "title": "プロジェクト",

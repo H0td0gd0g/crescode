@@ -9,13 +9,46 @@ import { Button, IconButton } from '../ui/Button';
 import { addFunction, remove, targetFile } from './actions';
 import { LibrariesDialog } from './LibrariesDialog';
 
-const Divider = () => <span className="mx-1 h-4 w-px bg-border" />;
+export const Divider = () => <span className="mx-1 h-4 w-px bg-border" />;
 
-export function Toolbar({ onAddFile, onFit }: { onAddFile: () => void; onFit: () => void }) {
+export function HistoryButtons() {
+  const { t } = useTranslation();
+  const { past, future, undo, redo } = useStore();
+  return (
+    <>
+      <IconButton icon={Undo2} label={t('canvas.undo')} disabled={past.length === 0} onClick={undo} />
+      <IconButton icon={Redo2} label={t('canvas.redo')} disabled={future.length === 0} onClick={redo} />
+    </>
+  );
+}
+
+export function ZoomButtons({ onFit }: { onFit: () => void }) {
   const { t } = useTranslation();
   const flow = useReactFlow();
   const { zoom } = useViewport();
-  const { past, future, selection, design, undo, redo, commit } = useStore();
+  return (
+    <div className="ml-auto flex items-center gap-1">
+      <IconButton icon={Maximize} label={t('canvas.fit')} tipEnd onClick={onFit} />
+      <Divider />
+      <IconButton icon={Minus} label={t('canvas.zoomOut')} tipEnd onClick={() => void flow.zoomOut()} />
+      <button
+        type="button"
+        data-tip={t('canvas.zoomReset')}
+        data-tip-end
+        aria-label={t('canvas.zoomReset')}
+        onClick={() => void flow.zoomTo(1)}
+        className="h-7 w-12 rounded-sm text-center font-mono text-xs hover:bg-hover"
+      >
+        {Math.round(zoom * 100)}%
+      </button>
+      <IconButton icon={Plus} label={t('canvas.zoomIn')} tipEnd onClick={() => void flow.zoomIn()} />
+    </div>
+  );
+}
+
+export function Toolbar({ onAddFile, onFit }: { onAddFile: () => void; onFit: () => void }) {
+  const { t } = useTranslation();
+  const { selection, design, commit } = useStore();
   const file = targetFile();
   const [showLibraries, setShowLibraries] = useState(false);
 
@@ -30,8 +63,7 @@ export function Toolbar({ onAddFile, onFit }: { onAddFile: () => void; onFit: ()
         </Button>
       </span>
       <Divider />
-      <IconButton icon={Undo2} label={t('canvas.undo')} disabled={past.length === 0} onClick={undo} />
-      <IconButton icon={Redo2} label={t('canvas.redo')} disabled={future.length === 0} onClick={redo} />
+      <HistoryButtons />
       <Divider />
       <Button
         icon={Workflow}
@@ -50,22 +82,7 @@ export function Toolbar({ onAddFile, onFit }: { onAddFile: () => void; onFit: ()
       </Button>
       {showLibraries && <LibrariesDialog onClose={() => setShowLibraries(false)} />}
       <MarkSwitches />
-      <div className="ml-auto flex items-center gap-1">
-        <IconButton icon={Maximize} label={t('canvas.fit')} tipEnd onClick={onFit} />
-        <Divider />
-        <IconButton icon={Minus} label={t('canvas.zoomOut')} tipEnd onClick={() => void flow.zoomOut()} />
-        <button
-          type="button"
-          data-tip={t('canvas.zoomReset')}
-          data-tip-end
-          aria-label={t('canvas.zoomReset')}
-          onClick={() => void flow.zoomTo(1)}
-          className="h-7 w-12 rounded-sm text-center font-mono text-xs hover:bg-hover"
-        >
-          {Math.round(zoom * 100)}%
-        </button>
-        <IconButton icon={Plus} label={t('canvas.zoomIn')} tipEnd onClick={() => void flow.zoomIn()} />
-      </div>
+      <ZoomButtons onFit={onFit} />
     </div>
   );
 }

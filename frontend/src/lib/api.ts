@@ -1,5 +1,5 @@
 import type { Plugin, PluginFile } from '../plugins/types';
-import type { Design, Project, ProjectSummary } from './types';
+import type { Design, Kind, Project, ProjectSummary } from './types';
 
 export type AuthState = 'setup' | 'signedOut' | 'signedIn' | 'off';
 
@@ -82,11 +82,11 @@ export const api = {
   },
   list: () => request<ProjectSummary[]>('/projects'),
   get: (id: string) => request<{ project: Project; design: Design }>(`/projects/${id}`),
-  create: (name: string) => request<Project>('/projects', 'POST', { name }),
+  create: (name: string, kind: Kind) => request<Project>('/projects', 'POST', { name, kind }),
   rename: (id: string, name: string) => request<Project>(`/projects/${id}`, 'PATCH', { name }),
   remove: (id: string) => request<void>(`/projects/${id}`, 'DELETE'),
-  import: (name: string, design: unknown) =>
-    request<{ project: Project; design: Design }>('/projects/import', 'POST', { name, design }),
+  import: (name: string, kind: unknown, design: unknown) =>
+    request<{ project: Project; design: Design }>('/projects/import', 'POST', { name, kind, design }),
   save: (id: string, revision: number, design: Design, keepalive: boolean) =>
     request<Project>(`/projects/${id}/design`, 'PUT', { revision, design }, keepalive),
   /** The project without its design, to notice a new revision. */

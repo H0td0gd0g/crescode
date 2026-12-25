@@ -1,5 +1,7 @@
 import type { TFunction } from 'i18next';
+import { byPosition } from './geometry';
 import { percentText, progress } from './progress';
+import { inOrder } from './sequence';
 import type { Design, FunctionItem } from './types';
 
 const oneLine = (text: string) => text.replace(/\s*\n\s*/g, ' ').trim();
@@ -22,10 +24,6 @@ const quote = (text: string) =>
     .split('\n')
     .map((line) => (line ? `> ${line}` : '>'))
     .join('\n');
-
-export function byPosition(a: FunctionItem, b: FunctionItem) {
-  return a.y - b.y || a.x - b.x;
-}
 
 /** Headings and statuses follow the display language; what the user typed is kept as is. */
 export function toMarkdown(name: string, design: Design, t: TFunction): string {
@@ -76,6 +74,14 @@ export function toMarkdown(name: string, design: Design, t: TFunction): string {
       const next = design.steps.filter((s) => s.sourceId === fn.id);
       if (next.length) {
         section(t('markdown.next'), next.map((s) => `- ${code(functions.get(s.targetId)!.name)}`).join('\n'));
+      }
+      if (fn.sequence.apis.length) {
+        const { rows, linear } = inOrder(fn.sequence);
+        const lines = rows.map(({ api, next }, i) => {
+          const then = linear ? '' : ` → ${next.join(', ') || t('markdown.end')}`;
+          return `${i + 1}. ${code(api.name)}${then}`;
+        });
+        section(t('sequence.label'), lines.join('\n'));
       }
       if (fn.checklist.length) {
         section(

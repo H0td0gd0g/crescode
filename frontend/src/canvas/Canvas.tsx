@@ -5,11 +5,10 @@ import {
   ReactFlowProvider,
   useOnViewportChange,
   useReactFlow,
-  type AriaLabelConfig,
   type OnConnectEnd,
   type OnNodesChange,
 } from '@xyflow/react';
-import { FilePlus2, Pencil, SquareFunction, Trash2 } from 'lucide-react';
+import { FilePlus2, ListOrdered, Pencil, SquareFunction, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { findChain } from '../lib/chain';
@@ -22,11 +21,13 @@ import { PANEL_WIDTH } from '../panel/Panel';
 import { soleSelection, useStore } from '../store/design';
 import { Button } from '../ui/Button';
 import { Menu, MenuItem, StatusChoices } from '../ui/Menu';
-import { addFile, addFunction, addNext, connect, connectNext, remove } from './actions';
+import { addFile, addFunction, addNext, connect, connectNext, openSequence, remove } from './actions';
+import { ApiCanvas } from './ApiCanvas';
 import { ArrowMarkers, CallEdge, type CallEdgeType } from './CallEdge';
 import { StepEdge, type StepEdgeType } from './StepEdge';
 import { FileNode, type FileNodeType } from './FileNode';
 import { BoxMenuContext, FunctionNode, libraries, LinkedContext, NEXT, type FunctionNodeType } from './FunctionNode';
+import { FIT, pointOf, useAria } from './shared';
 import { Toolbar } from './Toolbar';
 
 type CanvasNode = FileNodeType | FunctionNodeType;
@@ -35,12 +36,6 @@ type ContextMenu = { x: number; y: number; kind: 'pane' | 'file' | 'function' | 
 
 const nodeTypes = { file: FileNode, function: FunctionNode };
 const edgeTypes = { call: CallEdge, next: StepEdge };
-const FIT = { padding: 0.12, maxZoom: 1, duration: 150 };
-
-function pointOf(event: MouseEvent | TouchEvent) {
-  const { clientX: x, clientY: y } = 'changedTouches' in event ? event.changedTouches[0] : event;
-  return { x, y };
-}
 
 function buildNodes(design: Design, selection: Set<string>, t: ReturnType<typeof useTranslation>['t']): CanvasNode[] {
   const files = design.files.map((file): FileNodeType => {
@@ -86,6 +81,7 @@ function CanvasView() {
   const area = useRef<HTMLDivElement>(null);
   const { design, selection, select, commit, edit } = useStore();
   const projectId = useStore((s) => s.project?.id);
+  const win32 = useStore((s) => s.project?.kind === 'win32');
   const [nodes, setNodes] = useState<CanvasNode[]>([]);
   const [connecting, setConnecting] = useState(false);
   const [menu, setMenu] = useState<ContextMenu | null>(null);
@@ -345,15 +341,7 @@ function CanvasView() {
     action();
   };
 
-  const aria = useMemo<Partial<AriaLabelConfig>>(
-    () => ({
-      'node.a11yDescription.default': t('canvas.nodeHelp'),
-      'node.a11yDescription.keyboardDisabled': t('canvas.nodeHelp'),
-      'edge.a11yDescription.default': t('canvas.edgeHelp'),
-      'minimap.ariaLabel': t('canvas.minimap'),
-    }),
-    [t],
-  );
+  const aria = useAria();
 
   return (
     <main className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -475,6 +463,11 @@ function CanvasView() {
               {t('canvas.addFunction')}
             </MenuItem>
           )}
+          {menu.kind === 'function' && win32 && (
+            <MenuItem icon={ListOrdered} onSelect={choose(() => openSequence(menu.id))}>
+              {t('sequence.open')}
+            </MenuItem>
+          )}
           {(menu.kind === 'file' || menu.kind === 'function') && (
             <MenuItem icon={Pencil} onSelect={choose(() => edit(menu.id))}>
               {t('action.rename')}
@@ -492,6 +485,9 @@ function CanvasView() {
 }
 
 export function Canvas() {
+  // Undo can take away the function that is open.
+  const fn = useStore((s) => s.design.functions.find((f) => f.id === s.inside));
+  if (fn) return <ApiCanvas key={fn.id} fn={fn} />;
   return (
     <ReactFlowProvider>
       <CanvasView />

@@ -74,6 +74,12 @@ CREATE INDEX IF NOT EXISTS calls_project ON calls(project_id);
 CREATE INDEX IF NOT EXISTS steps_project ON steps(project_id);
 """
 
+# Columns that came later. A database or backup from before then gets them when the app starts.
+ADDED = (
+    ("projects", "kind", "TEXT NOT NULL DEFAULT 'functions'"),
+    ("functions", "sequence", """TEXT NOT NULL DEFAULT '{"apis": [], "steps": []}'"""),
+)
+
 
 def db_path() -> Path:
     return Path(os.environ.get("CRESCODE_DB", "/data/crescode.db"))
@@ -93,6 +99,9 @@ def init_db() -> None:
     try:
         conn.execute("PRAGMA journal_mode = WAL")
         conn.executescript(SCHEMA)
+        for table, column, definition in ADDED:
+            if column not in {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
     finally:
         conn.close()
 

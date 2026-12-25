@@ -3,6 +3,7 @@ import { api, ApiError } from '../lib/api';
 import { download, downloadText } from '../lib/download';
 import { zip } from '../lib/zip';
 import { validSteps } from '../lib/operations';
+import type { Design } from '../lib/types';
 import { useStore } from '../store/design';
 import { checkExport, checkMarks, dateChanges } from './results';
 import { runPlugin } from './run';
@@ -79,9 +80,15 @@ export async function runCommand(plugin: Plugin, name: string) {
   const checked = await api.checkDesign(made).catch((error) => {
     throw error instanceof ApiError && error.code === 'VALIDATION_FAILED' ? new ApiError('PLUGIN_FAILED') : error;
   });
-  // Plugins written before steps existed leave them out. That must not delete them.
+  // Plugins written before steps or sequences existed leave them out. That must not delete them.
   const knowsSteps = 'steps' in (made as object);
-  const after = knowsSteps ? checked : { ...checked, steps: validSteps(before.steps, checked.functions) };
+  const answered = new Map((made as Design).functions.map((f) => [f.id, 'sequence' in f]));
+  const sequences = new Map(before.functions.map((f) => [f.id, f.sequence]));
+  const after = {
+    ...checked,
+    functions: checked.functions.map((f) => (answered.get(f.id) ? f : { ...f, sequence: sequences.get(f.id) ?? f.sequence })),
+    steps: knowsSteps ? checked.steps : validSteps(before.steps, checked.functions),
+  };
   const now = useStore.getState();
   // The answer describes the design as it was, so it must not overwrite a newer edit.
   if (now.design !== before || now.project?.id !== project?.id) throw new ApiError('DESIGN_CHANGED');

@@ -1,12 +1,14 @@
-import { X } from 'lucide-react';
+import { ListOrdered, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { openSequence } from '../canvas/actions';
 import { adoptVersion, libraryOf, setVersion } from '../lib/libraries';
 import { updateFunction } from '../lib/operations';
+import { inOrder } from '../lib/sequence';
 import { countByStatus, percentText, progress } from '../lib/progress';
 import { STATUSES, type FileItem, type FunctionItem } from '../lib/types';
 import { PluginRows } from '../plugins/PluginRows';
 import { soleSelection, useStore } from '../store/design';
-import { IconButton } from '../ui/Button';
+import { Button, IconButton } from '../ui/Button';
 import { statusColor, StatusIcon } from '../ui/StatusIcon';
 import { Links } from './Links';
 import { NameInput, Rows, Section, TextArea, TextInput } from './fields';
@@ -18,6 +20,7 @@ function FunctionDetails({ fn }: { fn: FunctionItem }) {
   const commit = useStore((s) => s.commit);
   const update = (patch: Partial<FunctionItem>, field?: string) =>
     commit((d) => updateFunction(d, fn.id, patch), field && `${fn.id}:${field}`);
+  const win32 = useStore((s) => s.project?.kind === 'win32');
   const checked = fn.checklist.filter((c) => c.done).length;
 
   return (
@@ -41,6 +44,20 @@ function FunctionDetails({ fn }: { fn: FunctionItem }) {
           ))}
         </div>
       </Section>
+      {win32 && (
+        <Section label={t('sequence.label')}>
+          {fn.sequence.apis.length > 0 && (
+            <ol className="mb-2 font-mono">
+              {inOrder(fn.sequence).rows.map(({ api }) => (
+                <li key={api.id} title={api.name} className="truncate py-0.5">{api.name}</li>
+              ))}
+            </ol>
+          )}
+          <Button icon={ListOrdered} className="border border-border" onClick={() => openSequence(fn.id)}>
+            {t('sequence.open')}
+          </Button>
+        </Section>
+      )}
       <Links fn={fn} direction="next" />
       <Links fn={fn} direction="calls" />
       <Links fn={fn} direction="calledBy" />

@@ -12,6 +12,8 @@ from ..schemas import (
     Design,
     FunctionStatus,
     ImportProject,
+    Kind,
+    NewProject,
     Project,
     ProjectName,
     ProjectSummary,
@@ -47,7 +49,7 @@ def read_design(db: sqlite3.Connection, project_id: str) -> Design:
         ("position",),
     )
     for fn in functions:
-        for key in ("params", "apis", "checklist"):
+        for key in ("params", "apis", "checklist", "sequence"):
             fn[key] = json.loads(fn[key])
     hidden = ("position", "project_id")
     return Design(
@@ -75,10 +77,11 @@ def write_design(db: sqlite3.Connection, project_id: str, design: Design) -> Non
 
     db.executemany(
         "INSERT INTO functions (id, file_id, position, name, status, x, y, role, returns, notes, "
-        "params, apis, checklist, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        "params, apis, checklist, sequence, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         [
             (str(f.id), str(f.file_id), i, f.name, f.status, f.x, f.y, f.role, f.returns, f.notes,
-             dump(f.params), dump(f.apis), dump(f.checklist), f.updated_at)
+             dump(f.params), dump(f.apis), dump(f.checklist),
+             json.dumps(f.sequence.model_dump(mode="json"), ensure_ascii=False), f.updated_at)
             for i, f in enumerate(design.functions)
         ],
     )
@@ -108,12 +111,14 @@ def list_projects(db: Db) -> list[ProjectSummary]:
     ]
 
 
-def insert_project(db: sqlite3.Connection, name: str) -> Project:
+def insert_project(db: sqlite3.Connection, name: str, kind: Kind) -> Project:
     stamp = now()
-    project = Project(id=str(uuid4()), name=name, revision=0, created_at=stamp, updated_at=stamp)
+    project = Project(
+        id=str(uuid4()), name=name, kind=kind, revision=0, created_at=stamp, updated_at=stamp
+    )
     db.execute(
-        "INSERT INTO projects (id, name, revision, created_at, updated_at) VALUES (?,?,?,?,?)",
-        (project.id, project.name, project.revision, stamp, stamp),
+        "INSERT INTO projects (id, name, kind, revision, created_at, updated_at) VALUES (?,?,?,?,?,?)",
+        (project.id, project.name, project.kind, project.revision, stamp, stamp),
     )
     return project
 
@@ -128,6 +133,12 @@ def with_new_ids(design: Design) -> Design:
         fn.id, fn.file_id = ids[fn.id], ids[fn.file_id]
         for item in [*fn.params, *fn.apis, *fn.checklist]:
             item.id = uuid4()
+        apis = {api.id: uuid4() for api in fn.sequence.apis}
+        for api in fn.sequence.apis:
+            api.id = apis[api.id]
+        for step in fn.sequence.steps:
+            step.id = uuid4()
+            step.source_id, step.target_id = apis[step.source_id], apis[step.target_id]
     for arrow in [*copy.calls, *copy.steps]:
         arrow.id = uuid4()
         arrow.source_id, arrow.target_id = ids[arrow.source_id], ids[arrow.target_id]
@@ -135,14 +146,14 @@ def with_new_ids(design: Design) -> Design:
 
 
 @router.post("", status_code=201)
-def create_project(body: ProjectName, db: Db) -> Project:
-    return insert_project(db, body.name)
+def create_project(body: NewProject, db: Db) -> Project:
+    return insert_project(db, body.name, body.kind)
 
 
 @router.post("/import", status_code=201)
 def import_project(body: ImportProject, db: Db) -> ProjectWithDesign:
     db.execute("BEGIN IMMEDIATE")
-    project = insert_project(db, body.name)
+    project = insert_project(db, body.name, body.kind)
     write_design(db, project.id, with_new_ids(body.design))
     design = read_design(db, project.id)
     db.execute("COMMIT")

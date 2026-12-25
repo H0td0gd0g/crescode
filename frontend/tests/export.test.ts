@@ -34,7 +34,7 @@ function sample(): Design {
 test('JSON round-trips and carries fixed status values', () => {
   const d = sample();
   const text = toJson('設計', d);
-  expect(parseExport(text)).toEqual({ name: '設計', design: d });
+  expect(parseExport(text)).toEqual({ name: '設計', kind: 'functions', design: d });
   expect(parseExport(`\uFEFF${text}`).name).toBe('設計');
   expect(text).toContain('"status": "on_hold"');
 });

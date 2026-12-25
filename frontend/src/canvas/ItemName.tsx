@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { rename } from '../lib/operations';
 import { useStore } from '../store/design';
+import { rename } from './actions';
 
 /** A name on the canvas that turns into an input while it is being edited. */
 export function ItemName({ id, name, label }: { id: string; name: string; label: string }) {

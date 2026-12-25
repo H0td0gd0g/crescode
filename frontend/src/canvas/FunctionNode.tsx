@@ -1,12 +1,14 @@
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
-import { Package } from 'lucide-react';
+import { ListOrdered, Package } from 'lucide-react';
 import { createContext, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BRANCH_DROP, FN_HEIGHT } from '../lib/geometry';
 import type { FunctionItem } from '../lib/types';
 import { useIsMarked } from '../plugins/MarkSwitches';
+import { useStore } from '../store/design';
 import { IconButton } from '../ui/Button';
 import { StatusIcon } from '../ui/StatusIcon';
+import { openSequence } from './actions';
 import { ItemName } from './ItemName';
 
 /** Opens the status menu or the list of libraries below the clicked icon. */
@@ -27,6 +29,7 @@ export function FunctionNode({ id, data, selected }: NodeProps<FunctionNodeType>
   const { t } = useTranslation();
   const openMenu = useContext(BoxMenuContext);
   const marked = useIsMarked(id);
+  const win32 = useStore((s) => s.project?.kind === 'win32');
   const chain = useContext(LinkedContext);
   const linked = chain.has(id);
   const unrelated = chain.size > 0 && !linked && !selected;
@@ -66,6 +69,20 @@ export function FunctionNode({ id, data, selected }: NodeProps<FunctionNodeType>
           onClick={(event) => {
             event.stopPropagation();
             openMenu('libraries', id, event.currentTarget.getBoundingClientRect());
+          }}
+        />
+      )}
+      {win32 && (
+        <IconButton
+          icon={ListOrdered}
+          label={t('sequence.openOf', { name: data.fn.name })}
+          tip={t('sequence.open')}
+          onCanvas
+          className={`nodrag ${data.fn.sequence.apis.length ? '' : 'text-sub'}`}
+          onDoubleClick={(event) => event.stopPropagation()}
+          onClick={(event) => {
+            event.stopPropagation();
+            openSequence(id);
           }}
         />
       )}

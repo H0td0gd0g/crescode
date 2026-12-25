@@ -20,6 +20,8 @@ interface State {
   fresh: string | null;
   save: SaveState;
   view: 'home' | 'canvas' | 'list';
+  /** The function whose API calls the canvas shows instead of the files. */
+  inside: string | null;
   /** Whether the details panel may show. It still needs a single selected item. */
   panel: boolean;
   /** Names the field being typed in, so one burst of typing is one undo step. */
@@ -42,8 +44,9 @@ export function soleSelection({ selection, design }: State): FileItem | Function
   return design.functions.find((f) => f.id === id) ?? design.files.find((f) => f.id === id);
 }
 
-function existing(selection: Set<string>, design: Design) {
-  const ids = new Set([...design.files, ...design.functions, ...design.calls, ...design.steps].map((i) => i.id));
+export function existing(selection: Set<string>, design: Design) {
+  const sequences = design.functions.flatMap(({ sequence }) => [...sequence.apis, ...sequence.steps]);
+  const ids = new Set([...design.files, ...design.functions, ...design.calls, ...design.steps, ...sequences].map((i) => i.id));
   return new Set([...selection].filter((id) => ids.has(id)));
 }
 
@@ -59,6 +62,7 @@ export const useStore = create<State>()((set) => ({
   fresh: null,
   save: { kind: 'saved' },
   view: 'canvas',
+  inside: null,
   panel: false,
   typing: null,
 
@@ -73,6 +77,7 @@ export const useStore = create<State>()((set) => ({
       fresh: null,
       typing: null,
       panel: false,
+      inside: null,
       save: { kind: 'saved' },
       phase: { kind: 'ready' },
     }),

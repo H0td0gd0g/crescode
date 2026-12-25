@@ -9,12 +9,18 @@ def make_design():
     file, a, b = uid(), uid(), uid()
 
     def fn(id, name, status):
+        open_id, close_id = uid(), uid()
         return {
             "id": id, "fileId": file, "name": name, "status": status, "x": 12, "y": 44,
             "role": "役割", "returns": "bool", "notes": "",
             "params": [{"id": uid(), "name": "token", "type": "str", "description": ""}],
             "apis": [{"id": uid(), "name": "jwt.decode", "version": "2.10.1"}],
             "checklist": [{"id": uid(), "text": "test", "done": True}],
+            "sequence": {
+                "apis": [{"id": open_id, "name": "CreateFileW", "x": 28, "y": 48},
+                         {"id": close_id, "name": "CloseHandle", "x": 28, "y": 116}],
+                "steps": [{"id": uid(), "sourceId": open_id, "targetId": close_id}],
+            },
             "updatedAt": "2026-01-01T00:00:00.000Z",
         }
 
@@ -168,3 +174,59 @@ def test_one_status_can_be_set_without_the_design(client):
     assert (r.status_code, r.json()["error"]["code"]) == (404, "FUNCTION_NOT_FOUND")
     stale = client.put(f"{base}/design", json={"revision": 1, "design": design})
     assert stale.json()["error"]["code"] == "REVISION_CONFLICT"
+
+
+def test_kind_is_chosen_at_creation_and_kept_by_import(client):
+    assert create(client)["kind"] == "functions"
+    made = client.post("/api/projects", json={"name": "W", "kind": "win32"}).json()
+    assert made["kind"] == client.get(f"/api/projects/{made['id']}/info").json()["kind"] == "win32"
+    assert client.post("/api/projects", json={"name": "W", "kind": "other"}).status_code == 422
+    body = {"name": "A", "design": make_design()}
+    imported = lambda b: client.post("/api/projects/import", json=b).json()["project"]["kind"]
+    assert imported(body) == "functions"  # exported before kinds existed
+    assert imported({**body, "kind": "win32"}) == "win32"
+
+
+def test_api_order_stays_inside_its_function(client):
+    p = create(client)
+    twice, itself, dangling, elsewhere, same_id = (make_design() for _ in range(5))
+    of = lambda design, i=0: design["functions"][i]["sequence"]
+    of(twice)["steps"].append({**of(twice)["steps"][0], "id": uid()})
+    of(itself)["steps"][0]["targetId"] = of(itself)["steps"][0]["sourceId"]
+    of(dangling)["steps"][0]["targetId"] = uid()
+    of(elsewhere)["steps"][0]["targetId"] = of(elsewhere, 1)["apis"][0]["id"]
+    of(same_id)["apis"].append(of(same_id)["apis"][0])
+    for design in (twice, itself, dangling, elsewhere, same_id):
+        assert save(client, p, design).status_code == 422
+    design = make_design()
+    del design["functions"][0]["sequence"]  # saved before it existed
+    assert save(client, p, design).status_code == 200
+    got = client.get(f"/api/projects/{p['id']}").json()["design"]
+    assert of(got) == {"apis": [], "steps": []}
+
+
+def test_import_gives_the_api_order_new_ids(client):
+    design = make_design()
+    got = client.post("/api/projects/import", json={"name": "A", "design": design}).json()["design"]
+    old, new = design["functions"][0]["sequence"], got["functions"][0]["sequence"]
+    assert [a["name"] for a in new["apis"]] == ["CreateFileW", "CloseHandle"]
+    assert not {a["id"] for a in old["apis"]} & {a["id"] for a in new["apis"]}
+    assert [new["steps"][0][k] for k in ("sourceId", "targetId")] == [a["id"] for a in new["apis"]]
+
+
+def test_a_database_from_before_kinds_keeps_everything(client):
+    from app.db import connect, init_db
+
+    p, design = create(client), make_design()
+    save(client, p, design)
+    db = connect()
+    db.execute("ALTER TABLE projects DROP COLUMN kind")
+    db.execute("ALTER TABLE functions DROP COLUMN sequence")
+    db.close()
+    init_db()
+    init_db()  # the next start changes nothing
+    got = client.get(f"/api/projects/{p['id']}").json()
+    assert got["project"]["kind"] == "functions"
+    for fn in design["functions"]:
+        fn["sequence"] = {"apis": [], "steps": []}
+    assert got["design"] == design

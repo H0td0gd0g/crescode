@@ -50,7 +50,7 @@ function ViewSwitch() {
           key={v}
           type="button"
           aria-current={view === v ? 'page' : undefined}
-          onClick={() => useStore.setState({ view: v })}
+          onClick={() => useStore.setState({ view: v, inside: null })}
           className={`h-full border-y-2 border-t-transparent px-3 whitespace-nowrap transition-colors ${
             view === v ? 'border-b-accent' : 'border-b-transparent text-sub hover:text-text'
           }`}

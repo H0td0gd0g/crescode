@@ -28,6 +28,20 @@ To remove the icon, run `scripts/desktop.sh uninstall`. Your designs are kept.
 | Undo / redo | Ctrl+Z / Ctrl+Shift+Z or Ctrl+Y |
 | List projects | Click the moon icon at the top left |
 
+### Order of Win32 API calls
+
+Choose the type "Win32 API" when you create a project. Everything above works the same, and you can also draw inside functions.
+
+| To | Do this |
+|---|---|
+| Open a function | Click the list icon on the right of the function |
+| Add APIs in order | "Add API". It goes after the selected one |
+| Make a branch | Drag from the circle under an API to an empty spot |
+| Join an API that is already there | Drag from the circle under an API to that one |
+| Go back | "Back to overview" at the top left |
+
+The type can't be changed later.
+
 Changes are saved automatically. Completion is the share of functions that are "Done". "On hold" counts as not done.
 
 ## Password

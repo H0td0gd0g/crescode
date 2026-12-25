@@ -10,6 +10,28 @@ export interface FileItem {
   height: number;
 }
 
+export interface Call {
+  id: string;
+  sourceId: string;
+  targetId: string;
+}
+
+/** One call of a Win32 API. The same API may be called several times. */
+export interface ApiCall {
+  id: string;
+  name: string;
+  /** Relative to the frame of the function. */
+  x: number;
+  y: number;
+}
+
+/** The APIs a function calls, and which one follows which. Several from one source are branches. */
+export interface Sequence {
+  apis: ApiCall[];
+  steps: Call[];
+}
+export const EMPTY_SEQUENCE: Sequence = { apis: [], steps: [] };
+
 export interface FunctionItem {
   id: string;
   fileId: string;
@@ -24,13 +46,8 @@ export interface FunctionItem {
   params: { id: string; name: string; type: string; description: string }[];
   apis: { id: string; name: string; version: string }[];
   checklist: { id: string; text: string; done: boolean }[];
+  sequence: Sequence;
   updatedAt: string;
-}
-
-export interface Call {
-  id: string;
-  sourceId: string;
-  targetId: string;
 }
 
 export interface Design {
@@ -41,9 +58,14 @@ export interface Design {
   steps: Call[];
 }
 
+/** In a win32 project a function also holds the order in which it calls Win32 APIs. */
+export const KINDS = ['functions', 'win32'] as const;
+export type Kind = (typeof KINDS)[number];
+
 export interface Project {
   id: string;
   name: string;
+  kind: Kind;
   revision: number;
   createdAt: string;
   updatedAt: string;

@@ -33,7 +33,7 @@ export function TransferMenu() {
     const { project, design } = useStore.getState();
     if (!project) return;
     const content =
-      extension === 'json' ? toJson(project.name, design) : toMarkdown(project.name, design, t);
+      extension === 'json' ? toJson(project.name, design, project.kind) : toMarkdown(project.name, design, t);
     download(project.name, extension, content);
   };
 

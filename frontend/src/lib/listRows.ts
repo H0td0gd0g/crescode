@@ -1,4 +1,4 @@
-import { byPosition } from './exportMarkdown';
+import { byPosition } from './geometry';
 import { STATUSES, type Design, type FileItem, type FunctionItem, type Status } from './types';
 
 export type SortKey = 'status' | 'function' | 'file' | 'updated';

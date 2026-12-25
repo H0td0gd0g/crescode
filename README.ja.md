@@ -20,6 +20,12 @@
 </tr>
 </table>
 
+**Win32 APIを呼び出す順番も描ける**
+
+![CreateFileWのあとで分岐し、CloseHandleまで続くAPIの順番の図](docs/images/ja/sequence.png)
+
+プロジェクトを作るときに「Win32 API」を選ぶと、関数の中にAPIを呼び出す順番を描けます。
+
 ## 始める
 
 Docker（Compose v2）が必要です。

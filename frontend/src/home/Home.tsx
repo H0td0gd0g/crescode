@@ -73,10 +73,11 @@ export function Home() {
                     <button
                       type="button"
                       title={isOpen ? `${project.name} (${t('home.current')})` : project.name}
-                      className={`block max-w-full truncate text-[15px] ${isOpen ? 'text-accent' : ''}`}
+                      className={`max-w-full truncate align-middle text-[15px] ${isOpen ? 'text-accent' : ''}`}
                     >
                       {project.name}
                     </button>
+                    {project.kind === 'win32' && <span className="block text-xs text-sub">{t('project.kind.win32')}</span>}
                   </td>
                   <td className={cell}>
                     <ProgressBar value={progressOf(counts)} />

@@ -1,7 +1,7 @@
 import { api, errorCode } from '../lib/api';
 import { applyStatuses, statusChanges, type StatusChange } from '../lib/merge';
 import type { Design, Project } from '../lib/types';
-import { useStore } from './design';
+import { existing, useStore } from './design';
 
 const DELAY = 600;
 const CHECK_EVERY = 2000;
@@ -93,11 +93,10 @@ async function checkForChanges() {
   if (useStore.getState().project?.id !== project.id) return;
   const changes = saved && statusChanges(saved, latest.design);
   if (changes) return absorb(latest.project, changes);
-  const { panel, selection } = useStore.getState();
+  const { panel, selection, inside } = useStore.getState();
   saved = latest.design;
   useStore.getState().open(latest.project, latest.design);
-  const ids = new Set([...latest.design.files, ...latest.design.functions, ...latest.design.calls, ...latest.design.steps].map((i) => i.id));
-  useStore.setState({ panel, selection: new Set([...selection].filter((id) => ids.has(id))) });
+  useStore.setState({ panel, inside, selection: existing(selection, latest.design) });
 }
 
 export function startChecking() {
